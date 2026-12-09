@@ -244,10 +244,13 @@ body {
 
 .main-grid {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 22px;
 }
 
 .card {
+  min-width: 0;
+  max-width: 100%;
   background: var(--surface);
   border: 2px solid var(--border);
   border-radius: var(--radius-lg);
@@ -1436,134 +1439,185 @@ body {
   }
 
   .app-shell {
-    padding: max(16px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(44px, calc(28px + env(safe-area-inset-bottom))) max(14px, env(safe-area-inset-left));
+    padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(40px, calc(24px + env(safe-area-inset-bottom))) max(12px, env(safe-area-inset-left));
   }
 
   .app-header {
-    gap: 14px;
-    margin-bottom: 18px;
+    gap: 10px;
+    margin-bottom: 12px;
   }
 
   .brand {
-    gap: 12px;
+    gap: 10px;
   }
 
   .brand-mark {
-    width: 48px;
-    height: 48px;
-    border-radius: 15px;
-    font-size: 24px;
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    font-size: 22px;
     flex-shrink: 0;
   }
 
   .brand-title {
-    font-size: 20px;
+    font-size: 19px;
   }
 
   .brand-subtitle {
-    font-size: 12px;
-    line-height: 1.45;
+    font-size: 11.5px;
+    line-height: 1.35;
   }
 
   .header-actions {
     width: 100%;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+    gap: 8px;
   }
 
   .header-actions .btn {
-    min-height: 44px;
-    padding: 8px 10px;
+    min-height: 40px;
+    padding: 6px 8px;
     font-size: 13px;
   }
 
+  .cloud-sync-bar {
+    flex-wrap: nowrap;
+    padding: 8px 12px;
+    margin-bottom: 12px;
+    gap: 8px;
+    border-radius: 14px;
+  }
+
+  .cloud-sync-info {
+    flex-wrap: nowrap;
+    gap: 8px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .cloud-badge {
+    flex-shrink: 0;
+    font-size: 11px;
+    padding: 3px 8px;
+  }
+
+  .cloud-sync-text {
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .cloud-sync-actions {
+    flex-shrink: 0;
+  }
+
+  .cloud-sync-actions .btn-sm {
+    padding: 5px 10px;
+    font-size: 12px;
+  }
+
   .main-grid {
-    gap: 16px;
-  }
-
-  .card {
-    padding: 18px 16px;
-    border-radius: 22px;
-  }
-
-  .hero-top {
-    flex-direction: column;
     gap: 14px;
   }
 
+  .card {
+    padding: 16px 14px;
+    border-radius: 20px;
+  }
+
+  .hero-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 10px;
+  }
+
+  .cycle-pill {
+    font-size: 11px;
+    padding: 3px 10px;
+    margin-bottom: 6px;
+  }
+
   .hero-date {
-    font-size: 24px;
+    font-size: 22px;
   }
 
   .hero-desc {
-    font-size: 14px;
+    margin-top: 5px;
+    font-size: 13px;
+    line-height: 1.45;
   }
 
   .hero-progress-ring-wrap {
-    width: 100%;
-    min-width: 0;
-    padding: 12px 16px;
+    width: auto;
+    min-width: 90px;
+    padding: 10px 12px;
     border-radius: 16px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    text-align: left;
-  }
-
-  .progress-stat {
-    order: 2;
-    display: flex;
-    align-items: baseline;
-    gap: 4px;
+    display: block;
+    text-align: center;
   }
 
   .progress-num {
     font-size: 26px;
-    line-height: 1;
+    line-height: 1.1;
   }
 
-  .progress-caption {
-    order: 1;
-    margin-top: 0;
+  .progress-denom {
     font-size: 13px;
   }
 
-  .hero-action-row {
-    margin-top: 16px;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
+  .progress-caption {
+    margin-top: 2px;
+    font-size: 11px;
   }
 
-  .btn-checkin,
-  .hero-action-row .btn-gold,
-  #open-makeup-btn {
-    width: 100%;
-    min-width: 0;
-    min-height: 50px;
-    font-size: 16px;
+  .hero-action-row {
+    margin-top: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
   }
 
   .btn-checkin,
   .hero-action-row .btn-gold {
-    min-height: 52px;
-    font-size: 17px;
+    flex: 1 0 100%;
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    font-size: 16px;
+  }
+
+  #open-makeup-btn {
+    flex: 1 1 calc(50% - 4px);
+    min-width: 0;
+    min-height: 42px;
+    padding: 8px 10px;
+    font-size: 13px;
   }
 
   .hero-action-row .btn-link {
-    width: 100%;
+    flex: 1 1 calc(50% - 4px);
     text-align: center;
-    min-height: 40px;
+    min-height: 42px;
+    font-size: 13px;
+    border: 1.5px dashed var(--border);
+    border-radius: 12px;
   }
 
   .section-head {
-    gap: 10px;
-    margin-bottom: 14px;
+    gap: 8px;
+    margin-bottom: 12px;
   }
 
   .section-title {
     font-size: 17px;
+  }
+
+  .week-card .section-sub {
+    display: none;
   }
 
   .week-progress-bar-wrap {
@@ -1575,6 +1629,7 @@ body {
     flex-direction: column;
     align-items: stretch;
     gap: 8px;
+    margin-bottom: 12px;
   }
 
   .week-nav-group {
@@ -1584,8 +1639,8 @@ body {
   }
 
   .week-nav-group .btn-sm {
-    min-height: 38px;
-    padding: 6px 10px;
+    min-height: 36px;
+    padding: 5px 10px;
     font-size: 12px;
     white-space: nowrap;
   }
@@ -1593,7 +1648,7 @@ body {
   .week-nav-label {
     text-align: center;
     font-size: 12px;
-    padding: 7px 6px;
+    padding: 6px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1615,26 +1670,49 @@ body {
     flex: 1;
     width: auto;
     text-align: center;
+    font-size: 11.5px;
+    padding: 5px 10px;
   }
 
   #week-makeup-btn {
-    min-height: 36px;
+    min-height: 34px;
+    padding: 5px 10px;
+    font-size: 12px;
     white-space: nowrap;
   }
 
   .week-overview-strip {
+    display: flex;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
     gap: 8px;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+
+  .week-overview-strip::-webkit-scrollbar {
+    display: none;
   }
 
   .week-mini-card {
-    padding: 10px;
-    gap: 6px;
+    flex: 0 0 154px;
+    scroll-snap-align: start;
+    padding: 9px 10px;
+    gap: 5px;
   }
 
   .week-mini-head {
-    flex-wrap: wrap;
-    gap: 2px 6px;
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+
+  .week-mini-range {
+    font-size: 10.5px;
   }
 
   .week-mini-dots {
@@ -1656,19 +1734,23 @@ body {
   }
 
   .day-tile {
-    padding: 12px 6px;
-    gap: 5px;
-    border-radius: 16px;
+    padding: 10px 6px;
+    gap: 4px;
+    border-radius: 15px;
   }
 
   .day-name {
     font-size: 12px;
   }
 
+  .day-date {
+    font-size: 11px;
+  }
+
   .day-status-icon {
-    width: 36px;
-    height: 36px;
-    font-size: 17px;
+    width: 32px;
+    height: 32px;
+    font-size: 16px;
   }
 
   .day-tile.is-rest {
@@ -1677,16 +1759,16 @@ body {
     justify-content: flex-start;
     align-items: center;
     gap: 10px;
-    padding: 10px 14px;
+    padding: 9px 12px;
     text-align: left;
   }
 
   .day-tile.is-rest .day-status-icon {
     order: -1;
-    width: 34px;
-    height: 34px;
+    width: 30px;
+    height: 30px;
     margin-top: 0;
-    font-size: 18px;
+    font-size: 16px;
     flex-shrink: 0;
   }
 
@@ -1696,16 +1778,56 @@ body {
   }
 
   .gift-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
   }
 
   .gift-item {
-    padding: 14px;
+    padding: 12px 10px;
+    gap: 8px;
+  }
+
+  .gift-item-head {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 7px;
+  }
+
+  .gift-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+    font-size: 22px;
+  }
+
+  .gift-name {
+    font-size: 13px;
+    line-height: 1.35;
+  }
+
+  .gift-desc {
+    font-size: 11px;
+    line-height: 1.35;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .gift-footer {
+    justify-content: center;
   }
 
   .gift-footer .btn-sm {
-    min-height: 38px;
+    width: 100%;
+    min-height: 36px;
+    font-size: 12px;
+    padding: 6px 8px;
+  }
+
+  .gift-lock-hint {
+    font-size: 11px;
   }
 
   .stats-row {

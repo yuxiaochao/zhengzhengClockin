@@ -667,6 +667,7 @@
     var windowEnd = offset > 0 ? offset : (offset < -3 ? offset + 3 : 0);
     els.weekOverviewStrip.innerHTML = '';
 
+    var selectedCard = null;
     for (var w = windowEnd - 3; w <= windowEnd; w++) {
       (function (weekOffset) {
         var weekMonday = addDays(s.monday, weekOffset * 7);
@@ -677,7 +678,10 @@
         card.type = 'button';
         card.className = 'week-mini-card';
         card.setAttribute('role', 'listitem');
-        if (weekOffset === state.viewWeekOffset) card.classList.add('is-selected');
+        if (weekOffset === state.viewWeekOffset) {
+          card.classList.add('is-selected');
+          selectedCard = card;
+        }
         if (isSettled) card.classList.add('is-settled');
 
         var head = document.createElement('div');
@@ -740,6 +744,11 @@
 
         els.weekOverviewStrip.appendChild(card);
       })(w);
+    }
+
+    if (selectedCard && els.weekOverviewStrip.scrollWidth > els.weekOverviewStrip.clientWidth) {
+      var targetScrollLeft = selectedCard.offsetLeft - els.weekOverviewStrip.clientWidth + selectedCard.offsetWidth;
+      els.weekOverviewStrip.scrollLeft = Math.max(0, targetScrollLeft);
     }
   }
 
