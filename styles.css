@@ -1281,55 +1281,6 @@ body {
   flex-wrap: wrap;
 }
 
-/* 云账号弹窗 */
-.auth-panel {
-  max-width: 440px;
-}
-
-.auth-tabs {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin-bottom: 16px;
-}
-
-.auth-tab {
-  appearance: none;
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 700;
-  padding: 9px 12px;
-  border-radius: 12px;
-  border: 2px solid var(--border);
-  background: #fffdf9;
-  color: var(--text-muted);
-  cursor: pointer;
-}
-
-.auth-tab.is-active {
-  background: var(--primary-soft);
-  border-color: var(--primary);
-  color: #d64531;
-}
-
-.auth-error-msg {
-  margin: 2px 0 0;
-  padding: 8px 12px;
-  border-radius: 10px;
-  background: #fff0f2;
-  border: 1.5px solid #f5b9c0;
-  color: var(--danger);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.auth-hint {
-  margin: 14px 0 0;
-  font-size: 12px;
-  color: var(--text-muted);
-  line-height: 1.5;
-}
-
 /* 礼花层 */
 .confetti-canvas {
   position: fixed;
