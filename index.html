@@ -8,8 +8,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>政政满勤打卡屋 · 周六选礼物</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/noto-sans-sc@5.3.2/index.css" />
-  <link rel="stylesheet" href="styles.css?v=20261209-2" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@chinese-fonts/hcqyt@2.0.0/dist/ChillRoundFRegular/result.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@chinese-fonts/hcqyt@2.0.0/dist/ChillRoundFBold/result.css" />
+  <link rel="stylesheet" href="styles.css?v=20261209-6" />
 </head>
 <body>
   <!-- 顶部演示模式提示条（仅演示模式开启时显示） -->
@@ -73,6 +74,7 @@
             <span id="checkin-btn-icon" aria-hidden="true">✓</span>
             <span id="checkin-btn-text">今日打卡</span>
           </button>
+          <button id="open-makeup-btn" type="button" class="btn btn-secondary hidden">🪄 补打卡</button>
           <button id="undo-checkin-btn" type="button" class="btn-link hidden">撤销今日打卡</button>
           <button id="jump-gift-btn" type="button" class="btn btn-gold hidden">去挑选本周六礼物 🎉</button>
         </div>
@@ -102,7 +104,10 @@
             <button id="week-next-btn" type="button" class="btn btn-sm btn-secondary">下一周 ▶</button>
             <button id="week-today-btn" type="button" class="btn btn-sm btn-gold hidden">回到本周</button>
           </div>
-          <span id="week-summary-pill" class="week-summary-pill"></span>
+          <div class="week-toolbar-right">
+            <span id="week-summary-pill" class="week-summary-pill"></span>
+            <button id="week-makeup-btn" type="button" class="btn btn-sm btn-secondary">🪄 补打卡</button>
+          </div>
         </div>
 
         <div id="week-overview-strip" class="week-overview-strip" role="list" aria-label="最近每周集星概览">
@@ -214,9 +219,37 @@
     </div>
   </div>
 
+  <!-- 补打卡弹窗 -->
+  <div id="makeup-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="makeup-modal-title">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h3 id="makeup-modal-title" class="modal-title">🪄 补打卡 · 补领小星星</h3>
+        <button id="close-makeup-modal-btn" type="button" class="icon-btn" aria-label="关闭弹窗">✕</button>
+      </div>
+
+      <p class="modal-list-label" id="makeup-week-label">当前查看周的漏打卡日期</p>
+      <div id="makeup-week-list" class="makeup-week-list">
+        <!-- JS 渲染可补打卡日期 -->
+      </div>
+
+      <div class="modal-divider"></div>
+
+      <form id="makeup-date-form" class="gift-form">
+        <div class="form-field">
+          <label for="makeup-date-input">或选择任意过往日期补打卡（周一至周六）</label>
+          <div class="makeup-date-row">
+            <input id="makeup-date-input" type="date" required />
+            <button id="makeup-date-submit" type="submit" class="btn btn-primary">补打这一天 ⭐</button>
+          </div>
+        </div>
+        <p id="makeup-feedback" class="makeup-feedback hidden" role="status"></p>
+      </form>
+    </div>
+  </div>
+
   <!-- 礼花层 -->
   <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
 
-  <script src="app.js?v=20261209-2" defer></script>
+  <script src="app.js?v=20261209-6" defer></script>
 </body>
 </html>

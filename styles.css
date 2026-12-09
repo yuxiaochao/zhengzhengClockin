@@ -45,9 +45,22 @@ body {
     radial-gradient(rgba(240, 210, 170, 0.38) 1.5px, transparent 1.5px);
   background-size: auto, auto, auto, 28px 28px;
   color: var(--text);
-  font-family: "Noto Sans SC Variable", "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  font-family: "寒蝉全圆体", "YouYuan", "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
+}
+
+.brand-title,
+.hero-date,
+.section-title,
+.progress-num,
+.stat-value,
+.celebrate-title,
+.modal-title,
+.gift-name,
+.day-name,
+.btn {
+  font-family: "寒蝉全圆体 Bold", "寒蝉全圆体", "YouYuan", "PingFang SC", "Microsoft YaHei", "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
 }
 
 .hidden {
@@ -528,6 +541,13 @@ body {
   border-radius: 12px;
   padding: 6px 12px;
   font-variant-numeric: tabular-nums;
+}
+
+.week-toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .week-summary-pill {
@@ -1224,6 +1244,95 @@ body {
   flex-wrap: wrap;
 }
 
+/* 补打卡弹窗 */
+.makeup-week-list {
+  display: grid;
+  gap: 8px;
+}
+
+.makeup-day-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  background: #fff8f7;
+}
+
+.makeup-day-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.makeup-day-badge {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #ffe1e5;
+  color: var(--danger);
+  font-size: 13px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.makeup-day-title {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.makeup-day-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.makeup-empty {
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--success-soft);
+  border: 2px solid #9be3c0;
+  color: #168652;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.makeup-date-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.makeup-date-row input[type="date"] {
+  flex: 1;
+  min-width: 0;
+}
+
+.makeup-feedback {
+  margin: 4px 0 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.makeup-feedback.is-error {
+  background: #fff0f2;
+  border: 1.5px solid #f5b9c0;
+  color: var(--danger);
+}
+
+.makeup-feedback.is-success {
+  background: var(--success-soft);
+  border: 1.5px solid #9be3c0;
+  color: #168652;
+}
+
 /* 礼花层 */
 .confetti-canvas {
   position: fixed;
@@ -1371,9 +1480,16 @@ body {
   }
 
   .btn-checkin,
-  .hero-action-row .btn-gold {
+  .hero-action-row .btn-gold,
+  #open-makeup-btn {
     width: 100%;
     min-width: 0;
+    min-height: 50px;
+    font-size: 16px;
+  }
+
+  .btn-checkin,
+  .hero-action-row .btn-gold {
     min-height: 52px;
     font-size: 17px;
   }
@@ -1431,9 +1547,22 @@ body {
     width: 100%;
   }
 
-  .week-summary-pill {
+  .week-toolbar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     width: 100%;
+  }
+
+  .week-summary-pill {
+    flex: 1;
+    width: auto;
     text-align: center;
+  }
+
+  #week-makeup-btn {
+    min-height: 36px;
+    white-space: nowrap;
   }
 
   .week-overview-strip {
@@ -1575,5 +1704,15 @@ body {
 
   .manage-gift-actions {
     margin-left: auto;
+  }
+
+  .makeup-date-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .makeup-date-row .btn {
+    width: 100%;
+    min-height: 44px;
   }
 }

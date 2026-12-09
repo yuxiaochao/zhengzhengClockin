@@ -39,6 +39,7 @@
     checkinBtn: document.getElementById('checkin-btn'),
     checkinBtnIcon: document.getElementById('checkin-btn-icon'),
     checkinBtnText: document.getElementById('checkin-btn-text'),
+    openMakeupBtn: document.getElementById('open-makeup-btn'),
     undoCheckinBtn: document.getElementById('undo-checkin-btn'),
     jumpGiftBtn: document.getElementById('jump-gift-btn'),
     heroSettlementBanner: document.getElementById('hero-settlement-banner'),
@@ -51,6 +52,7 @@
     weekTodayBtn: document.getElementById('week-today-btn'),
     weekNavLabel: document.getElementById('week-nav-label'),
     weekSummaryPill: document.getElementById('week-summary-pill'),
+    weekMakeupBtn: document.getElementById('week-makeup-btn'),
     weekOverviewStrip: document.getElementById('week-overview-strip'),
     weekDaysGrid: document.getElementById('week-days-grid'),
     demoGridTip: document.getElementById('demo-grid-tip'),
@@ -84,6 +86,14 @@
     celebrateConfirmBtn: document.getElementById('celebrate-confirm-btn'),
     celebrateCloseBtn: document.getElementById('celebrate-close-btn'),
 
+    makeupModal: document.getElementById('makeup-modal'),
+    closeMakeupModalBtn: document.getElementById('close-makeup-modal-btn'),
+    makeupWeekLabel: document.getElementById('makeup-week-label'),
+    makeupWeekList: document.getElementById('makeup-week-list'),
+    makeupDateForm: document.getElementById('makeup-date-form'),
+    makeupDateInput: document.getElementById('makeup-date-input'),
+    makeupFeedback: document.getElementById('makeup-feedback'),
+
     confettiCanvas: document.getElementById('confetti-canvas')
   };
 
@@ -102,6 +112,19 @@
     var m = String(date.getMonth() + 1).padStart(2, '0');
     var d = String(date.getDate()).padStart(2, '0');
     return y + '-' + m + '-' + d;
+  }
+
+  function parseDateKey(dateKey) {
+    if (!dateKey || typeof dateKey !== 'string') return null;
+    var parts = dateKey.split('-');
+    if (parts.length !== 3) return null;
+    var y = Number(parts[0]);
+    var m = Number(parts[1]);
+    var d = Number(parts[2]);
+    if (!y || !m || !d) return null;
+    var parsed = new Date(y, m - 1, d);
+    if (isNaN(parsed.getTime()) || formatDateKey(parsed) !== dateKey) return null;
+    return parsed;
   }
 
   function formatShortDate(date) {
@@ -336,6 +359,13 @@
     els.jumpGiftBtn.classList.add('hidden');
     els.heroSettlementBanner.className = 'settlement-callout hidden';
     els.heroSettlementBanner.textContent = '';
+
+    if (s.missedEarlierCount > 0) {
+      els.openMakeupBtn.classList.remove('hidden');
+      els.openMakeupBtn.textContent = '🪄 补打卡 (' + s.missedEarlierCount + '天)';
+    } else {
+      els.openMakeupBtn.classList.add('hidden');
+    }
 
     els.checkinBtn.classList.remove('is-checked');
     els.checkinBtn.disabled = false;
@@ -575,7 +605,7 @@
       } else if (isPast) {
         tile.classList.add('is-missed');
         statusSymbol = '✕';
-        statusLabel = '未打卡';
+        statusLabel = state.demoMode ? '未打卡' : '点此补卡';
       } else if (isToday) {
         statusSymbol = '🎯';
         statusLabel = '今日待打';
@@ -586,6 +616,12 @@
         tile.title = '演示模式：点击切换 ' + dayObj.weekdayLabel + ' 打卡状态';
         tile.addEventListener('click', function () {
           toggleDemoDayCheckin(dayObj.key);
+        });
+      } else if (!state.demoMode && !dayObj.isRest && !isChecked && isPast) {
+        tile.classList.add('is-clickable');
+        tile.title = '点击为 ' + dayObj.shortLabel + '（' + dayObj.weekdayLabel + '）补打卡';
+        tile.addEventListener('click', function () {
+          openMakeupModal(dayObj.key);
         });
       }
 
@@ -915,6 +951,154 @@
     renderAll();
   }
 
+  /* ---------------- 补打卡弹窗与逻辑 ---------------- */
+
+  function showMakeupFeedback(text, isError) {
+    els.makeupFeedback.textContent = text;
+    els.makeupFeedback.className = 'makeup-feedback ' + (isError ? 'is-error' : 'is-success');
+  }
+
+  function clearMakeupFeedback() {
+    els.makeupFeedback.textContent = '';
+    els.makeupFeedback.className = 'makeup-feedback hidden';
+  }
+
+  function getMakeupTargetWeek(s) {
+    var targetOffset = state.viewWeekOffset > 0 ? 0 : state.viewWeekOffset;
+    var monday = addDays(s.monday, targetOffset * 7);
+    return {
+      offsetTag: formatWeekOffsetTag(targetOffset),
+      info: buildWeekSummary(s.data, monday)
+    };
+  }
+
+  function applyMakeupCheckIn(dateKey) {
+    var s = computeCycleSummary();
+    var targetDate = parseDateKey(dateKey);
+    if (!targetDate) {
+      showMakeupFeedback('请选择有效的日期。', true);
+      return false;
+    }
+    if (targetDate.getDay() === 0) {
+      showMakeupFeedback('周日是快乐休息日，不需要补打卡哦 🌤️', true);
+      return false;
+    }
+    if (dateKey === s.todayKey) {
+      showMakeupFeedback('今天可以直接在主卡片点「今日打卡」哦 ⭐', true);
+      return false;
+    }
+    if (targetDate.getTime() > s.today.getTime()) {
+      showMakeupFeedback('未来的日期还没到，不能提前补打卡哦。', true);
+      return false;
+    }
+    if (s.data.checkIns[dateKey]) {
+      showMakeupFeedback(formatShortDate(targetDate) + ' 已经打过卡啦 ⭐', true);
+      return false;
+    }
+
+    s.data.checkIns[dateKey] = new Date().toISOString();
+    saveActiveData();
+
+    var after = computeCycleSummary();
+    renderAll();
+    renderMakeupModalContent();
+
+    var msg = '✅ 已为 ' + formatShortDate(targetDate) + '（' + WEEKDAY_NAMES[targetDate.getDay()] + '）补上一颗小星星！';
+    if (after.canSelectGift) {
+      msg += ' 🎉 本周满勤达成，周六礼物宝箱已解锁！';
+      launchConfetti();
+    }
+    showMakeupFeedback(msg, false);
+    return true;
+  }
+
+  function renderMakeupModalContent() {
+    var s = computeCycleSummary();
+    var target = getMakeupTargetWeek(s);
+    els.makeupWeekLabel.textContent = target.offsetTag + '（' + target.info.weekLabel + '）可补打卡日期';
+    els.makeupWeekList.innerHTML = '';
+
+    var missedDays = [];
+    for (var i = 0; i < 6; i++) {
+      var dayObj = target.info.weekDays[i];
+      if (!s.data.checkIns[dayObj.key] && dayObj.date.getTime() < s.today.getTime()) {
+        missedDays.push(dayObj);
+      }
+    }
+
+    if (missedDays.length === 0) {
+      var emptyEl = document.createElement('div');
+      emptyEl.className = 'makeup-empty';
+      emptyEl.textContent = '🌟 ' + target.offsetTag + '已经全勤或暂无过往漏卡，太棒啦！';
+      els.makeupWeekList.appendChild(emptyEl);
+      return missedDays;
+    }
+
+    missedDays.forEach(function (dayObj) {
+      var row = document.createElement('div');
+      row.className = 'makeup-day-row';
+
+      var info = document.createElement('div');
+      info.className = 'makeup-day-info';
+
+      var badge = document.createElement('span');
+      badge.className = 'makeup-day-badge';
+      badge.textContent = '✕';
+
+      var textBox = document.createElement('div');
+      var title = document.createElement('div');
+      title.className = 'makeup-day-title';
+      title.textContent = formatShortDate(dayObj.date) + ' · ' + dayObj.weekdayLabel;
+
+      var sub = document.createElement('div');
+      sub.className = 'makeup-day-sub';
+      sub.textContent = '当天漏记一次小星星';
+
+      textBox.appendChild(title);
+      textBox.appendChild(sub);
+      info.appendChild(badge);
+      info.appendChild(textBox);
+
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn btn-sm btn-primary';
+      btn.textContent = '补一颗 ⭐';
+      btn.addEventListener('click', function () {
+        applyMakeupCheckIn(dayObj.key);
+      });
+
+      row.appendChild(info);
+      row.appendChild(btn);
+      els.makeupWeekList.appendChild(row);
+    });
+
+    return missedDays;
+  }
+
+  function openMakeupModal(prefillDateKey) {
+    var s = computeCycleSummary();
+    clearMakeupFeedback();
+    var yesterday = addDays(s.today, -1);
+    els.makeupDateInput.max = formatDateKey(yesterday);
+
+    var missedDays = renderMakeupModalContent();
+    if (prefillDateKey) {
+      els.makeupDateInput.value = prefillDateKey;
+    } else if (missedDays.length > 0) {
+      els.makeupDateInput.value = missedDays[missedDays.length - 1].key;
+    } else {
+      var fallbackDate = yesterday.getDay() === 0 ? addDays(yesterday, -1) : yesterday;
+      els.makeupDateInput.value = formatDateKey(fallbackDate);
+    }
+
+    els.makeupModal.classList.remove('hidden');
+  }
+
+  function closeMakeupModal() {
+    els.makeupModal.classList.add('hidden');
+    clearMakeupFeedback();
+  }
+
   /* ---------------- 领奖确认弹窗 ---------------- */
 
   function openCelebrateModal(gift) {
@@ -1146,6 +1330,21 @@
     if (e.target === els.celebrateModal) closeCelebrateModal();
   });
 
+  els.openMakeupBtn.addEventListener('click', function () {
+    openMakeupModal();
+  });
+  els.weekMakeupBtn.addEventListener('click', function () {
+    openMakeupModal();
+  });
+  els.closeMakeupModalBtn.addEventListener('click', closeMakeupModal);
+  els.makeupModal.addEventListener('click', function (e) {
+    if (e.target === els.makeupModal) closeMakeupModal();
+  });
+  els.makeupDateForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    applyMakeupCheckIn(els.makeupDateInput.value);
+  });
+
   els.resetAllBtn.addEventListener('click', function () {
     var msg = state.demoMode
       ? '确认重置当前演示模式的临时数据吗？'
@@ -1164,6 +1363,7 @@
     if (e.key === 'Escape') {
       closeGiftModal();
       closeCelebrateModal();
+      closeMakeupModal();
     }
   });
 
