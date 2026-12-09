@@ -575,39 +575,53 @@ body {
   text-align: right;
 }
 
-/* 周视图切换工具条与多周足迹 */
+/* 本周状态栏与次级往期周回顾 */
+.week-top-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.week-history-bar {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1.5px dashed var(--border);
+}
+
 .week-toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
   flex-wrap: wrap;
-  margin-bottom: 14px;
+  margin-bottom: 10px;
+}
+
+.week-history-heading {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-muted);
 }
 
 .week-nav-group {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: wrap;
 }
 
 .week-nav-label {
-  font-size: 13px;
-  font-weight: 800;
-  color: var(--text);
-  background: var(--surface-soft);
-  border: 2px solid var(--border);
-  border-radius: 12px;
-  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+  background: #faf5ec;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 5px 10px;
   font-variant-numeric: tabular-nums;
-}
-
-.week-toolbar-right {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
 }
 
 .week-summary-pill {
@@ -632,17 +646,10 @@ body {
   border-color: #8ee0b9;
 }
 
-.week-summary-pill.is-future {
-  background: var(--sky-soft);
-  color: #2c6294;
-  border-color: #b8dcff;
-}
-
 .week-overview-strip {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
-  margin-bottom: 16px;
+  gap: 8px;
 }
 
 .week-mini-card {
@@ -650,34 +657,35 @@ body {
   text-align: left;
   font-family: inherit;
   cursor: pointer;
-  background: #fffdf9;
-  border: 2px solid var(--border);
-  border-radius: 16px;
-  padding: 10px 12px;
+  background: #fcfaf6;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 8px 10px;
   display: grid;
-  gap: 7px;
-  box-shadow: 0 3px 0 rgba(228, 203, 174, 0.4);
-  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+  gap: 4px;
+  opacity: 0.86;
+  transition: transform 0.14s ease, border-color 0.14s ease, opacity 0.14s ease, background-color 0.14s ease;
 }
 
 .week-mini-card:hover {
-  transform: translateY(-2px);
-  border-color: #f2b78a;
+  opacity: 1;
+  transform: translateY(-1px);
+  border-color: #e6c6a2;
 }
 
 .week-mini-card.is-selected {
-  background: #fff7eb;
-  border-color: var(--primary);
-  box-shadow: 0 4px 0 #ffc2b8, 0 0 0 2px rgba(255, 107, 87, 0.12);
+  opacity: 1;
+  background: #fff9f2;
+  border-color: #f29d8d;
 }
 
 .week-mini-card.is-settled {
-  background: linear-gradient(180deg, #fffbef, #fff3cf);
-  border-color: #f4c152;
+  background: #fffcf0;
+  border-color: #f0d084;
 }
 
 .week-mini-card.is-settled.is-selected {
-  border-color: var(--primary);
+  border-color: #f29d8d;
 }
 
 .week-mini-head {
@@ -689,63 +697,45 @@ body {
 
 .week-mini-tag {
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--text);
 }
 
-.week-mini-range {
+.week-mini-count {
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
 
-.week-mini-dots {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.week-mini-dot {
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font-size: 11px;
-  font-weight: 800;
-  background: #f8efe1;
-  color: #a69584;
-  border: 1.5px solid #ead8c0;
-}
-
-.week-mini-dot.is-checked {
-  background: #fff3c4;
-  border-color: #f4c84b;
-  color: #d97800;
-}
-
-.week-mini-dot.is-settled {
-  background: #ffffff;
-  border-color: #f4b73f;
-  font-size: 12px;
-}
-
-.week-mini-dot.is-missed {
-  background: #ffe6e9;
-  border-color: #f5b9c0;
-  color: var(--danger);
-  font-size: 10px;
-}
-
-.week-mini-foot {
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--text-muted);
-}
-
-.week-mini-card.is-settled .week-mini-foot {
+.week-mini-card.is-settled .week-mini-count {
   color: #b86c00;
+}
+
+.week-mini-range {
+  font-size: 11px;
+  font-weight: 500;
+  color: #9e8e7e;
+  font-variant-numeric: tabular-nums;
+}
+
+.week-mini-bar {
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: #efe3d2;
+  overflow: hidden;
+  margin-top: 2px;
+}
+
+.week-mini-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ff998a, #27c27c);
+}
+
+.week-mini-card.is-settled .week-mini-bar-fill {
+  background: var(--gold);
 }
 
 /* 本周 7 天贴纸卡网格（周一~周六 + 周日休息） */
@@ -1625,45 +1615,12 @@ body {
     min-width: 0;
   }
 
-  .week-toolbar {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 8px;
-    margin-bottom: 12px;
-  }
-
-  .week-nav-group {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    gap: 6px;
-  }
-
-  .week-nav-group .btn-sm {
-    min-height: 36px;
-    padding: 5px 10px;
-    font-size: 12px;
-    white-space: nowrap;
-  }
-
-  .week-nav-label {
-    text-align: center;
-    font-size: 12px;
-    padding: 6px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  #week-today-btn {
-    grid-column: 1 / -1;
-    width: 100%;
-  }
-
-  .week-toolbar-right {
+  .week-top-status {
     display: flex;
     align-items: center;
     gap: 8px;
     width: 100%;
+    margin-bottom: 12px;
   }
 
   .week-summary-pill {
@@ -1681,6 +1638,47 @@ body {
     white-space: nowrap;
   }
 
+  .week-history-bar {
+    margin-top: 14px;
+    padding-top: 12px;
+  }
+
+  .week-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+
+  .week-nav-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .week-nav-group .btn-sm {
+    min-height: 32px;
+    padding: 4px 10px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .week-nav-label {
+    flex: 1;
+    text-align: center;
+    font-size: 11.5px;
+    padding: 5px 8px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  #week-today-btn {
+    flex: 1 0 100%;
+    width: 100%;
+  }
+
   .week-overview-strip {
     display: flex;
     width: 100%;
@@ -1690,8 +1688,7 @@ body {
     scroll-snap-type: x mandatory;
     -webkit-overflow-scrolling: touch;
     gap: 8px;
-    margin-bottom: 12px;
-    padding-bottom: 4px;
+    padding-bottom: 2px;
     scrollbar-width: none;
   }
 
@@ -1700,32 +1697,14 @@ body {
   }
 
   .week-mini-card {
-    flex: 0 0 154px;
+    flex: 0 0 128px;
     scroll-snap-align: start;
-    padding: 9px 10px;
-    gap: 5px;
-  }
-
-  .week-mini-head {
-    flex-wrap: nowrap;
-    gap: 4px;
+    padding: 8px 10px;
+    gap: 3px;
   }
 
   .week-mini-range {
     font-size: 10.5px;
-  }
-
-  .week-mini-dots {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 4px;
-  }
-
-  .week-mini-dot {
-    width: 100%;
-    height: auto;
-    aspect-ratio: 1;
-    font-size: 10px;
   }
 
   .week-days-grid {

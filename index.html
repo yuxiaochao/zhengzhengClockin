@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@chinese-fonts/hcqyt@2.0.0/dist/ChillRoundFRegular/result.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@chinese-fonts/hcqyt@2.0.0/dist/ChillRoundFBold/result.css" />
-  <link rel="stylesheet" href="styles.css?v=20261209-9" />
+  <link rel="stylesheet" href="styles.css?v=20261209-10" />
 </head>
 <body>
   <!-- 顶部演示模式提示条（仅演示模式开启时显示） -->
@@ -93,11 +93,11 @@
         <div id="hero-settlement-banner" class="settlement-callout hidden" role="status"></div>
       </section>
 
-      <!-- 周视图：多周足迹 + 本周/历史周周一至周六进度 + 周日休息 -->
+      <!-- 本周主日历 + 次级往期周回顾 -->
       <section class="card week-card" aria-labelledby="week-card-title">
         <div class="section-head">
           <div>
-            <h3 id="week-card-title" class="section-title">🗓️ 周视图 · 集星日历</h3>
+            <h3 id="week-card-title" class="section-title">🗓️ 本周集星日历</h3>
             <p id="week-range-subtitle" class="section-sub">周一至周六共 6 颗小星星，周日快乐休息</p>
           </div>
           <div class="week-progress-bar-wrap">
@@ -108,27 +108,31 @@
           </div>
         </div>
 
-        <div class="week-toolbar">
-          <div class="week-nav-group" role="group" aria-label="切换查看周次">
-            <button id="week-prev-btn" type="button" class="btn btn-sm btn-secondary">◀ 上一周</button>
-            <span id="week-nav-label" class="week-nav-label">本周 · --/-- - --/--</span>
-            <button id="week-next-btn" type="button" class="btn btn-sm btn-secondary">下一周 ▶</button>
-            <button id="week-today-btn" type="button" class="btn btn-sm btn-gold hidden">回到本周</button>
-          </div>
-          <div class="week-toolbar-right">
-            <span id="week-summary-pill" class="week-summary-pill"></span>
-            <button id="week-makeup-btn" type="button" class="btn btn-sm btn-secondary">🪄 补打卡</button>
-          </div>
-        </div>
-
-        <div id="week-overview-strip" class="week-overview-strip" role="list" aria-label="最近每周集星概览">
-          <!-- JS 渲染最近 4 周对比卡片 -->
+        <div class="week-top-status">
+          <span id="week-summary-pill" class="week-summary-pill"></span>
+          <button id="week-makeup-btn" type="button" class="btn btn-sm btn-secondary">🪄 补打卡</button>
         </div>
 
         <div id="week-days-grid" class="week-days-grid" role="list">
           <!-- JS 渲染所选周的周一至周六 + 周日休息 -->
         </div>
         <p id="demo-grid-tip" class="demo-grid-tip hidden">提示：在演示模式下，点击周一至周六任意卡片可切换打卡状态。</p>
+
+        <div class="week-history-bar">
+          <div class="week-toolbar">
+            <span class="week-history-heading">📜 往期周回顾</span>
+            <div class="week-nav-group" role="group" aria-label="切换查看往期周次">
+              <button id="week-prev-btn" type="button" class="btn btn-sm btn-ghost">◀ 更早</button>
+              <span id="week-nav-label" class="week-nav-label">本周 · --/-- - --/--</span>
+              <button id="week-next-btn" type="button" class="btn btn-sm btn-ghost hidden">较近 ▶</button>
+              <button id="week-today-btn" type="button" class="btn btn-sm btn-gold hidden">回到本周</button>
+            </div>
+          </div>
+
+          <div id="week-overview-strip" class="week-overview-strip" role="list" aria-label="往期每周记录">
+            <!-- JS 渲染本周与最近往期周次切换标签 -->
+          </div>
+        </div>
       </section>
 
       <!-- 周六礼物池 -->
@@ -263,6 +267,6 @@
 
   <script src="config.js" defer></script>
   <script src="amplify-client.js" defer></script>
-  <script src="app.js?v=20261209-9" defer></script>
+  <script src="app.js?v=20261209-10" defer></script>
 </body>
 </html>

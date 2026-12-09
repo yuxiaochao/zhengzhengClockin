@@ -52,6 +52,7 @@
     jumpGiftBtn: document.getElementById('jump-gift-btn'),
     heroSettlementBanner: document.getElementById('hero-settlement-banner'),
 
+    weekCardTitle: document.getElementById('week-card-title'),
     weekRangeSubtitle: document.getElementById('week-range-subtitle'),
     weekProgressFill: document.getElementById('week-progress-fill'),
     weekProgressLabel: document.getElementById('week-progress-label'),
@@ -663,8 +664,8 @@
   }
 
   function renderWeekOverviewStrip(s) {
-    var offset = state.viewWeekOffset;
-    var windowEnd = offset > 0 ? offset : (offset < -3 ? offset + 3 : 0);
+    var offset = Math.min(0, state.viewWeekOffset);
+    var windowEnd = offset < -3 ? offset + 3 : 0;
     els.weekOverviewStrip.innerHTML = '';
 
     var selectedCard = null;
@@ -678,7 +679,7 @@
         card.type = 'button';
         card.className = 'week-mini-card';
         card.setAttribute('role', 'listitem');
-        if (weekOffset === state.viewWeekOffset) {
+        if (weekOffset === offset) {
           card.classList.add('is-selected');
           selectedCard = card;
         }
@@ -691,52 +692,33 @@
         tag.className = 'week-mini-tag';
         tag.textContent = formatWeekOffsetTag(weekOffset);
 
-        var range = document.createElement('span');
+        var countBadge = document.createElement('span');
+        countBadge.className = 'week-mini-count';
+        if (isSettled) {
+          countBadge.textContent = '6/6 ' + (weekInfo.claim.giftIcon || '🎁');
+        } else if (weekInfo.isFullAttendance) {
+          countBadge.textContent = '6/6 🌟';
+        } else {
+          countBadge.textContent = weekInfo.checkedCount + '/6';
+        }
+
+        head.appendChild(tag);
+        head.appendChild(countBadge);
+
+        var range = document.createElement('div');
         range.className = 'week-mini-range';
         range.textContent = weekInfo.weekLabel;
 
-        head.appendChild(tag);
-        head.appendChild(range);
-
-        var dots = document.createElement('div');
-        dots.className = 'week-mini-dots';
-        for (var i = 0; i < 6; i++) {
-          var dayObj = weekInfo.weekDays[i];
-          var dot = document.createElement('span');
-          dot.className = 'week-mini-dot';
-
-          var isChecked = Boolean(s.data.checkIns[dayObj.key]);
-          var isPast = dayObj.date.getTime() < s.today.getTime();
-          if (i === 5 && isChecked && isSettled) {
-            dot.classList.add('is-checked', 'is-settled');
-            dot.textContent = '🎁';
-          } else if (isChecked) {
-            dot.classList.add('is-checked');
-            dot.textContent = '★';
-          } else if (isPast) {
-            dot.classList.add('is-missed');
-            dot.textContent = '✕';
-          } else {
-            dot.textContent = '·';
-          }
-          dots.appendChild(dot);
-        }
-
-        var foot = document.createElement('div');
-        foot.className = 'week-mini-foot';
-        if (isSettled) {
-          foot.textContent = '6/6 满勤 · ' + (weekInfo.claim.giftIcon || '🎁') + ' 已领礼物';
-        } else if (weekInfo.isFullAttendance) {
-          foot.textContent = '6/6 满勤达成 🌟';
-        } else if (weekOffset > 0) {
-          foot.textContent = '未来周预告';
-        } else {
-          foot.textContent = '已集 ' + weekInfo.checkedCount + '/6 颗星星';
-        }
+        var bar = document.createElement('div');
+        bar.className = 'week-mini-bar';
+        var barFill = document.createElement('div');
+        barFill.className = 'week-mini-bar-fill';
+        barFill.style.width = Math.round((weekInfo.checkedCount / 6) * 100) + '%';
+        bar.appendChild(barFill);
 
         card.appendChild(head);
-        card.appendChild(dots);
-        card.appendChild(foot);
+        card.appendChild(range);
+        card.appendChild(bar);
         card.addEventListener('click', function () {
           state.viewWeekOffset = weekOffset;
           renderWeekGrid(computeCycleSummary());
@@ -753,6 +735,7 @@
   }
 
   function renderWeekGrid(s) {
+    state.viewWeekOffset = Math.min(0, state.viewWeekOffset);
     var viewedMonday = addDays(s.monday, state.viewWeekOffset * 7);
     var view = state.viewWeekOffset === 0 ? {
       monday: s.monday,
@@ -767,6 +750,9 @@
 
     var percent = Math.round((view.checkedCount / 6) * 100);
     var offsetTag = formatWeekOffsetTag(state.viewWeekOffset);
+    els.weekCardTitle.textContent = state.viewWeekOffset === 0
+      ? '🗓️ 本周集星日历'
+      : '📜 往期集星 · ' + offsetTag;
     els.weekRangeSubtitle.textContent = offsetTag + '（' + view.weekLabel + '）· 周一至周六共 6 颗小星星，周日快乐休息';
     els.weekProgressFill.style.width = percent + '%';
     els.weekProgressLabel.textContent = percent + '%';
@@ -774,8 +760,10 @@
     els.weekNavLabel.textContent = offsetTag + ' · ' + view.weekLabel;
     if (state.viewWeekOffset === 0) {
       els.weekTodayBtn.classList.add('hidden');
+      els.weekNextBtn.classList.add('hidden');
     } else {
       els.weekTodayBtn.classList.remove('hidden');
+      els.weekNextBtn.classList.remove('hidden');
     }
 
     var isSettledWeek = view.isFullAttendance && Boolean(view.claim);
@@ -785,12 +773,9 @@
       els.weekSummaryPill.textContent = '🎁 已领礼物：' + view.claim.giftName;
     } else if (view.isFullAttendance) {
       els.weekSummaryPill.classList.add('is-full');
-      els.weekSummaryPill.textContent = '🌟 本周 6/6 满勤达成';
-    } else if (state.viewWeekOffset > 0) {
-      els.weekSummaryPill.classList.add('is-future');
-      els.weekSummaryPill.textContent = '🚀 未来周 · 准备好天天集星吧';
+      els.weekSummaryPill.textContent = '🌟 ' + offsetTag + ' 6/6 满勤达成';
     } else if (state.viewWeekOffset < 0) {
-      els.weekSummaryPill.textContent = '📋 历史周 · 收集了 ' + view.checkedCount + '/6 颗星星';
+      els.weekSummaryPill.textContent = '📋 ' + offsetTag + ' · 收集了 ' + view.checkedCount + '/6 颗星星';
     } else {
       els.weekSummaryPill.textContent = '⭐ 本周已集 ' + view.checkedCount + '/6 颗星星';
     }
@@ -1624,11 +1609,11 @@
   });
 
   els.weekPrevBtn.addEventListener('click', function () {
-    state.viewWeekOffset -= 1;
+    state.viewWeekOffset = Math.min(0, state.viewWeekOffset - 1);
     renderWeekGrid(computeCycleSummary());
   });
   els.weekNextBtn.addEventListener('click', function () {
-    state.viewWeekOffset += 1;
+    state.viewWeekOffset = Math.min(0, state.viewWeekOffset + 1);
     renderWeekGrid(computeCycleSummary());
   });
   els.weekTodayBtn.addEventListener('click', function () {
