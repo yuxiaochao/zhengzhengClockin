@@ -34,6 +34,9 @@ html,
 body {
   margin: 0;
   padding: 0;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
   background-color: var(--bg);
   background-image:
     radial-gradient(circle at 12% 10%, rgba(255, 214, 153, 0.36) 0, transparent 28%),
@@ -197,6 +200,7 @@ body {
   gap: 8px;
   transition: transform 0.14s ease, background-color 0.16s ease, box-shadow 0.14s ease, border-color 0.16s ease;
   font-family: inherit;
+  touch-action: manipulation;
 }
 
 .btn:hover:not(:disabled) {
@@ -1244,25 +1248,332 @@ body {
 }
 
 @media (max-width: 540px) {
+  .demo-banner-inner {
+    padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 10px max(14px, env(safe-area-inset-left));
+    gap: 8px;
+  }
+
+  #demo-banner-text {
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  .demo-actions {
+    width: 100%;
+    margin-left: 0;
+    gap: 6px;
+  }
+
+  .demo-select {
+    font-size: 16px;
+    min-height: 36px;
+  }
+
   .app-shell {
-    padding: 18px 14px 42px;
+    padding: max(16px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(44px, calc(28px + env(safe-area-inset-bottom))) max(14px, env(safe-area-inset-left));
+  }
+
+  .app-header {
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+
+  .brand {
+    gap: 12px;
+  }
+
+  .brand-mark {
+    width: 48px;
+    height: 48px;
+    border-radius: 15px;
+    font-size: 24px;
+    flex-shrink: 0;
+  }
+
+  .brand-title {
+    font-size: 20px;
+  }
+
+  .brand-subtitle {
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  .header-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .header-actions .btn {
+    min-height: 44px;
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+
+  .main-grid {
+    gap: 16px;
   }
 
   .card {
-    padding: 18px;
+    padding: 18px 16px;
     border-radius: 22px;
+  }
+
+  .hero-top {
+    flex-direction: column;
+    gap: 14px;
   }
 
   .hero-date {
     font-size: 24px;
   }
 
-  .week-days-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .hero-desc {
+    font-size: 14px;
   }
 
-  .gift-grid,
-  .stats-row {
+  .hero-progress-ring-wrap {
+    width: 100%;
+    min-width: 0;
+    padding: 12px 16px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-align: left;
+  }
+
+  .progress-stat {
+    order: 2;
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+  }
+
+  .progress-num {
+    font-size: 26px;
+    line-height: 1;
+  }
+
+  .progress-caption {
+    order: 1;
+    margin-top: 0;
+    font-size: 13px;
+  }
+
+  .hero-action-row {
+    margin-top: 16px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .btn-checkin,
+  .hero-action-row .btn-gold {
+    width: 100%;
+    min-width: 0;
+    min-height: 52px;
+    font-size: 17px;
+  }
+
+  .hero-action-row .btn-link {
+    width: 100%;
+    text-align: center;
+    min-height: 40px;
+  }
+
+  .section-head {
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .section-title {
+    font-size: 17px;
+  }
+
+  .week-progress-bar-wrap {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .week-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .week-nav-group {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 6px;
+  }
+
+  .week-nav-group .btn-sm {
+    min-height: 38px;
+    padding: 6px 10px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .week-nav-label {
+    text-align: center;
+    font-size: 12px;
+    padding: 7px 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  #week-today-btn {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
+  .week-summary-pill {
+    width: 100%;
+    text-align: center;
+  }
+
+  .week-overview-strip {
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .week-mini-card {
+    padding: 10px;
+    gap: 6px;
+  }
+
+  .week-mini-head {
+    flex-wrap: wrap;
+    gap: 2px 6px;
+  }
+
+  .week-mini-dots {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  .week-mini-dot {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    font-size: 10px;
+  }
+
+  .week-days-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .day-tile {
+    padding: 12px 6px;
+    gap: 5px;
+    border-radius: 16px;
+  }
+
+  .day-name {
+    font-size: 12px;
+  }
+
+  .day-status-icon {
+    width: 36px;
+    height: 36px;
+    font-size: 17px;
+  }
+
+  .day-tile.is-rest {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    text-align: left;
+  }
+
+  .day-tile.is-rest .day-status-icon {
+    order: -1;
+    width: 34px;
+    height: 34px;
+    margin-top: 0;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .day-tile.is-rest .day-status-text {
+    margin-left: auto;
+    font-size: 12px;
+  }
+
+  .gift-grid {
     grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .gift-item {
+    padding: 14px;
+  }
+
+  .gift-footer .btn-sm {
+    min-height: 38px;
+  }
+
+  .stats-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .stat-box {
+    padding: 12px 6px;
+    text-align: center;
+    border-radius: 14px;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    line-height: 1.3;
+  }
+
+  .stat-value {
+    font-size: 22px;
+  }
+
+  .history-row {
+    flex-wrap: wrap;
+    padding: 12px;
+    gap: 8px;
+  }
+
+  .modal-backdrop {
+    padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  }
+
+  .modal-panel {
+    max-height: 85dvh;
+    padding: 20px 16px;
+    border-radius: 22px;
+  }
+
+  .form-field input {
+    font-size: 16px;
+    min-height: 44px;
+  }
+
+  .form-actions .btn,
+  .celebrate-actions .btn {
+    flex: 1 1 auto;
+    min-height: 44px;
+  }
+
+  .manage-gift-item {
+    flex-wrap: wrap;
+  }
+
+  .manage-gift-actions {
+    margin-left: auto;
   }
 }
