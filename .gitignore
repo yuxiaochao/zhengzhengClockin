@@ -1,0 +1,6 @@
+node_modules/
+dist/
+.secrets/
+/amplify.local.json
+/amplify-client.js
+/config.js

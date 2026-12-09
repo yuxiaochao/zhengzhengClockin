@@ -51,6 +51,17 @@
       </div>
     </header>
 
+    <!-- 云端多端同步状态条 -->
+    <section id="cloud-sync-bar" class="cloud-sync-bar hidden" aria-label="云端同步状态">
+      <div class="cloud-sync-info">
+        <span id="cloud-sync-badge" class="cloud-badge">☁️ 云端同步</span>
+        <span id="cloud-sync-text" class="cloud-sync-text">正在连接家里云端记录，手机、平板、电脑打开即同步...</span>
+      </div>
+      <div class="cloud-sync-actions">
+        <button id="cloud-sync-now-btn" type="button" class="btn btn-sm btn-secondary">刷新同步</button>
+      </div>
+    </section>
+
     <main class="main-grid">
       <!-- 今日打卡主卡片 -->
       <section class="card hero-card" aria-labelledby="hero-date-heading">
@@ -250,6 +261,8 @@
   <!-- 礼花层 -->
   <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
 
+  <script src="config.js" defer></script>
+  <script src="amplify-client.js" defer></script>
   <script src="app.js?v=20261209-6" defer></script>
 </body>
 </html>

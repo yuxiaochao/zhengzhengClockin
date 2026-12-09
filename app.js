@@ -2,6 +2,7 @@
   'use strict';
 
   var STORAGE_KEY = 'weekly_checkin_gift_app_v1';
+  var HOME_OWNER_ID = 'zhengzheng_home';
   var WEEKDAY_NAMES = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
 
   var DEFAULT_GIFTS = [
@@ -19,7 +20,9 @@
     demoWeekday: 6, // 默认演示周六
     demoData: null,
     pendingGiftId: null,
-    viewWeekOffset: 0 // 0=本周, -1=上周, +1=下周
+    viewWeekOffset: 0, // 0=本周, -1=上周, +1=下周
+    backend: null,
+    cloudSyncStatus: ''
   };
 
   // DOM 引用
@@ -31,6 +34,11 @@
     toggleDemoBtn: document.getElementById('toggle-demo-btn'),
     openGiftManagerBtn: document.getElementById('open-gift-manager-btn'),
     addGiftInlineBtn: document.getElementById('add-gift-inline-btn'),
+
+    cloudSyncBar: document.getElementById('cloud-sync-bar'),
+    cloudSyncBadge: document.getElementById('cloud-sync-badge'),
+    cloudSyncText: document.getElementById('cloud-sync-text'),
+    cloudSyncNowBtn: document.getElementById('cloud-sync-now-btn'),
 
     cyclePill: document.getElementById('cycle-pill'),
     heroDateHeading: document.getElementById('hero-date-heading'),
@@ -219,6 +227,213 @@
 
   function getActiveData() {
     return state.demoMode ? state.demoData : state.realData;
+  }
+
+  /* ---------------- AWS Amplify Gen 3 云同步 ---------------- */
+
+  function isCloudEnabled() {
+    return Boolean(state.backend);
+  }
+
+  function renderCloudBar() {
+    if (!state.backend) {
+      els.cloudSyncBar.classList.add('hidden');
+      return;
+    }
+
+    els.cloudSyncBar.classList.remove('hidden');
+    els.cloudSyncBar.classList.add('is-connected');
+    els.cloudSyncBadge.textContent = '☁️ 云端自动同步';
+    els.cloudSyncText.textContent = state.cloudSyncStatus || '手机、平板、电脑打开即同步（免登录）';
+  }
+
+  function formatCloudError(err) {
+    if (!err) return '未知错误';
+    if (typeof err === 'string') return err;
+    return err.message || err.code || '请求失败';
+  }
+
+  function runCloudOp(fn, label) {
+    if (!isCloudEnabled() || state.demoMode) return Promise.resolve();
+    state.cloudSyncStatus = (label || '正在同步') + '...';
+    renderCloudBar();
+
+    return Promise.resolve()
+      .then(fn)
+      .then(function (res) {
+        if (res && res.error) {
+          throw res.error;
+        }
+        var nowText = formatTimeHHMM(new Date().toISOString());
+        state.cloudSyncStatus = '已同步至云端 (' + nowText + ')';
+        renderCloudBar();
+      })
+      .catch(function (err) {
+        state.cloudSyncStatus = '云端同步异常：' + formatCloudError(err);
+        renderCloudBar();
+      });
+  }
+
+  function uploadStoreToCloud(store) {
+    if (!isCloudEnabled()) return Promise.resolve();
+    var ownerId = HOME_OWNER_ID;
+    var tasks = [];
+
+    var checkInRows = Object.keys(store.checkIns).map(function (dateKey) {
+      return {
+        owner_id: ownerId,
+        date_key: dateKey,
+        checked_at: store.checkIns[dateKey] || new Date().toISOString()
+      };
+    });
+    if (checkInRows.length > 0) {
+      tasks.push(
+        state.backend.from('check_ins').upsert(checkInRows, { onConflict: 'owner_id,date_key' })
+      );
+    }
+
+    var giftRows = (store.gifts && store.gifts.length > 0 ? store.gifts : cloneDefaults()).map(function (g, idx) {
+      return {
+        owner_id: ownerId,
+        id: g.id,
+        icon: g.icon || '🎁',
+        name: g.name,
+        description: g.description || '',
+        sort_order: idx
+      };
+    });
+    if (giftRows.length > 0) {
+      tasks.push(
+        state.backend.from('gifts').upsert(giftRows, { onConflict: 'owner_id,id' })
+      );
+    }
+
+    var claimRows = (store.claims || []).map(function (c) {
+      return {
+        owner_id: ownerId,
+        week_key: c.weekKey,
+        week_label: c.weekLabel,
+        gift_id: c.giftId,
+        gift_name: c.giftName,
+        gift_icon: c.giftIcon || '🎁',
+        claimed_at: c.claimedAt || new Date().toISOString()
+      };
+    });
+    if (claimRows.length > 0) {
+      tasks.push(
+        state.backend.from('claims').upsert(claimRows, { onConflict: 'owner_id,week_key' })
+      );
+    }
+
+    return Promise.all(tasks).then(function (results) {
+      for (var i = 0; i < results.length; i++) {
+        if (results[i] && results[i].error) throw results[i].error;
+      }
+    });
+  }
+
+  function syncFromCloud(opts) {
+    if (!isCloudEnabled()) return Promise.resolve();
+    opts = opts || {};
+    state.cloudSyncStatus = '正在从云端同步...';
+    renderCloudBar();
+
+    return Promise.all([
+      state.backend.from('check_ins').select('date_key,checked_at').eq('owner_id', HOME_OWNER_ID),
+      state.backend.from('gifts').select('id,icon,name,description,sort_order').eq('owner_id', HOME_OWNER_ID).order('sort_order', { ascending: true }).order('created_at', { ascending: true }),
+      state.backend.from('claims').select('week_key,week_label,gift_id,gift_name,gift_icon,claimed_at').eq('owner_id', HOME_OWNER_ID)
+    ])
+      .then(function (results) {
+        for (var i = 0; i < results.length; i++) {
+          if (results[i].error) throw results[i].error;
+        }
+
+        var checkInRows = results[0].data || [];
+        var giftRows = results[1].data || [];
+        var claimRows = results[2].data || [];
+
+        if (checkInRows.length === 0 && giftRows.length === 0 && claimRows.length === 0 && opts.migrateLocalIfCloudEmpty) {
+          var localSnapshot = loadRealData();
+          return uploadStoreToCloud(localSnapshot).then(function () {
+            state.realData = localSnapshot;
+            saveActiveData();
+            state.cloudSyncStatus = '已将本地记录同步至云端';
+            renderAll();
+            renderCloudBar();
+          });
+        }
+
+        var nextCheckIns = {};
+        checkInRows.forEach(function (r) {
+          nextCheckIns[r.date_key] = r.checked_at;
+        });
+
+        var nextGifts = giftRows.map(function (g) {
+          return {
+            id: g.id,
+            icon: g.icon || '🎁',
+            name: g.name,
+            description: g.description || ''
+          };
+        });
+
+        var ensureGiftsPromise = Promise.resolve();
+        if (nextGifts.length === 0) {
+          nextGifts = cloneDefaults();
+          var ownerId = HOME_OWNER_ID;
+          ensureGiftsPromise = state.backend.from('gifts').upsert(
+            nextGifts.map(function (g, idx) {
+              return {
+                owner_id: ownerId,
+                id: g.id,
+                icon: g.icon,
+                name: g.name,
+                description: g.description,
+                sort_order: idx
+              };
+            }),
+            { onConflict: 'owner_id,id' }
+          );
+        }
+
+        var nextClaims = claimRows.map(function (c) {
+          return {
+            weekKey: c.week_key,
+            weekLabel: c.week_label,
+            giftId: c.gift_id,
+            giftName: c.gift_name,
+            giftIcon: c.gift_icon || '🎁',
+            claimedAt: c.claimed_at
+          };
+        });
+
+        return ensureGiftsPromise.then(function () {
+          state.realData = {
+            checkIns: nextCheckIns,
+            gifts: nextGifts,
+            claims: nextClaims
+          };
+          saveActiveData();
+          var nowText = formatTimeHHMM(new Date().toISOString());
+          state.cloudSyncStatus = '已与云端同步 (' + nowText + ')';
+          renderAll();
+          renderCloudBar();
+        });
+      })
+      .catch(function (err) {
+        state.cloudSyncStatus = '云端同步失败：' + formatCloudError(err);
+        renderCloudBar();
+      });
+  }
+
+  function initCloudClient() {
+    var cfg = window.AMPLIFY_CONFIG;
+    if (!cfg || !cfg.url || !cfg.key) return;
+    if (!window.AmplifyGen3 || typeof window.AmplifyGen3.createClient !== 'function') return;
+
+    state.backend = window.AmplifyGen3.createClient(cfg.url, cfg.key);
+    renderCloudBar();
+    syncFromCloud({ migrateLocalIfCloudEmpty: true });
   }
 
   /* ---------------- 周期计算 ---------------- */
@@ -784,11 +999,25 @@
 
   /* ---------------- 交互操作 ---------------- */
 
+  function saveCheckInToCloud(dateKey, checkedAt, label) {
+    runCloudOp(function () {
+      return state.backend.from('check_ins').upsert(
+        {
+          owner_id: HOME_OWNER_ID,
+          date_key: dateKey,
+          checked_at: checkedAt
+        },
+        { onConflict: 'owner_id,date_key' }
+      );
+    }, label || '保存打卡');
+  }
+
   function handleCheckInToday() {
     var s = computeCycleSummary();
     if (s.isSunday || s.isTodayChecked) return;
 
-    s.data.checkIns[s.todayKey] = new Date().toISOString();
+    var checkedAt = new Date().toISOString();
+    s.data.checkIns[s.todayKey] = checkedAt;
     saveActiveData();
 
     var after = computeCycleSummary();
@@ -797,12 +1026,15 @@
     if (after.canSelectGift) {
       launchConfetti();
     }
+
+    saveCheckInToCloud(s.todayKey, checkedAt, '保存打卡');
   }
 
   function handleUndoToday() {
     var s = computeCycleSummary();
     if (s.isSunday || !s.isTodayChecked) return;
-    if (s.currentClaim) {
+    var removedClaim = Boolean(s.currentClaim);
+    if (removedClaim) {
       var ok = window.confirm('本周六礼物已经领取，撤销今日打卡会同时取消本周已领礼物记录，确认继续吗？');
       if (!ok) return;
       s.data.claims = s.data.claims.filter(function (c) {
@@ -812,6 +1044,24 @@
     delete s.data.checkIns[s.todayKey];
     saveActiveData();
     renderAll();
+
+    runCloudOp(function () {
+      var ownerId = HOME_OWNER_ID;
+      var reqs = [
+        state.backend.from('check_ins').delete().eq('owner_id', ownerId).eq('date_key', s.todayKey)
+      ];
+      if (removedClaim) {
+        reqs.push(
+          state.backend.from('claims').delete().eq('owner_id', ownerId).eq('week_key', s.weekKey)
+        );
+      }
+      return Promise.all(reqs).then(function (results) {
+        for (var i = 0; i < results.length; i++) {
+          if (results[i] && results[i].error) return results[i];
+        }
+        return { error: null };
+      });
+    }, '撤销打卡');
   }
 
   /* ---------------- 礼物管理弹窗 ---------------- */
@@ -897,6 +1147,10 @@
         saveActiveData();
         renderManageGiftList();
         renderAll();
+
+        runCloudOp(function () {
+          return state.backend.from('gifts').delete().eq('owner_id', HOME_OWNER_ID).eq('id', gift.id);
+        }, '删除礼物');
       });
 
       actions.appendChild(editBtn);
@@ -918,28 +1172,50 @@
     var data = getActiveData();
     var editId = els.giftEditId.value;
 
+    var targetGift = null;
+    var sortOrder = data.gifts.length;
+
     if (editId) {
       for (var i = 0; i < data.gifts.length; i++) {
         if (data.gifts[i].id === editId) {
           data.gifts[i].icon = icon;
           data.gifts[i].name = name;
           data.gifts[i].description = desc;
+          targetGift = data.gifts[i];
+          sortOrder = i;
           break;
         }
       }
     } else {
-      data.gifts.push({
+      targetGift = {
         id: 'gift_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         icon: icon,
         name: name,
         description: desc
-      });
+      };
+      data.gifts.push(targetGift);
     }
 
     saveActiveData();
     resetGiftForm();
     renderManageGiftList();
     renderAll();
+
+    if (targetGift) {
+      runCloudOp(function () {
+        return state.backend.from('gifts').upsert(
+          {
+            owner_id: HOME_OWNER_ID,
+            id: targetGift.id,
+            icon: targetGift.icon,
+            name: targetGift.name,
+            description: targetGift.description,
+            sort_order: sortOrder
+          },
+          { onConflict: 'owner_id,id' }
+        );
+      }, '保存礼物');
+    }
   }
 
   function handleRestoreDefaultGifts() {
@@ -949,6 +1225,26 @@
     resetGiftForm();
     renderManageGiftList();
     renderAll();
+
+    runCloudOp(function () {
+      var ownerId = HOME_OWNER_ID;
+      return state.backend.from('gifts').delete().eq('owner_id', ownerId).then(function (delRes) {
+        if (delRes && delRes.error) return delRes;
+        return state.backend.from('gifts').upsert(
+          data.gifts.map(function (g, idx) {
+            return {
+              owner_id: ownerId,
+              id: g.id,
+              icon: g.icon,
+              name: g.name,
+              description: g.description,
+              sort_order: idx
+            };
+          }),
+          { onConflict: 'owner_id,id' }
+        );
+      });
+    }, '恢复默认礼物');
   }
 
   /* ---------------- 补打卡弹窗与逻辑 ---------------- */
@@ -996,7 +1292,8 @@
       return false;
     }
 
-    s.data.checkIns[dateKey] = new Date().toISOString();
+    var checkedAt = new Date().toISOString();
+    s.data.checkIns[dateKey] = checkedAt;
     saveActiveData();
 
     var after = computeCycleSummary();
@@ -1009,6 +1306,7 @@
       launchConfetti();
     }
     showMakeupFeedback(msg, false);
+    saveCheckInToCloud(dateKey, checkedAt, '补打卡同步');
     return true;
   }
 
@@ -1135,19 +1433,35 @@
       return;
     }
 
-    s.data.claims.push({
+    var claimRecord = {
       weekKey: s.weekKey,
       weekLabel: s.weekLabel,
       giftId: chosen.id,
       giftName: chosen.name,
       giftIcon: chosen.icon || '🎁',
       claimedAt: new Date().toISOString()
-    });
+    };
+    s.data.claims.push(claimRecord);
 
     saveActiveData();
     closeCelebrateModal();
     renderAll();
     launchConfetti();
+
+    runCloudOp(function () {
+      return state.backend.from('claims').upsert(
+        {
+          owner_id: HOME_OWNER_ID,
+          week_key: claimRecord.weekKey,
+          week_label: claimRecord.weekLabel,
+          gift_id: claimRecord.giftId,
+          gift_name: claimRecord.giftName,
+          gift_icon: claimRecord.giftIcon,
+          claimed_at: claimRecord.claimedAt
+        },
+        { onConflict: 'owner_id,week_key' }
+      );
+    }, '记录周六礼物');
   }
 
   /* ---------------- 演示模式（不污染真实数据） ---------------- */
@@ -1348,15 +1662,46 @@
   els.resetAllBtn.addEventListener('click', function () {
     var msg = state.demoMode
       ? '确认重置当前演示模式的临时数据吗？'
-      : '确认清空所有本地打卡记录和礼物记录吗？此操作不可恢复。';
+      : (isCloudEnabled()
+        ? '确认清空云端与本地的所有打卡记录和礼物记录吗？此操作不可恢复。'
+        : '确认清空所有本地打卡记录和礼物记录吗？此操作不可恢复。');
     if (!window.confirm(msg)) return;
     if (state.demoMode) {
       state.demoData = createDemoStoreFromReal();
     } else {
       state.realData = createEmptyStore();
       saveActiveData();
+      runCloudOp(function () {
+        var ownerId = HOME_OWNER_ID;
+        return Promise.all([
+          state.backend.from('check_ins').delete().eq('owner_id', ownerId),
+          state.backend.from('claims').delete().eq('owner_id', ownerId),
+          state.backend.from('gifts').delete().eq('owner_id', ownerId)
+        ]).then(function (results) {
+          for (var i = 0; i < results.length; i++) {
+            if (results[i] && results[i].error) return results[i];
+          }
+          return state.backend.from('gifts').upsert(
+            state.realData.gifts.map(function (g, idx) {
+              return {
+                owner_id: ownerId,
+                id: g.id,
+                icon: g.icon,
+                name: g.name,
+                description: g.description,
+                sort_order: idx
+              };
+            }),
+            { onConflict: 'owner_id,id' }
+          );
+        });
+      }, '清空云端数据');
     }
     renderAll();
+  });
+
+  els.cloudSyncNowBtn.addEventListener('click', function () {
+    syncFromCloud({ migrateLocalIfCloudEmpty: false });
   });
 
   document.addEventListener('keydown', function (e) {
@@ -1367,6 +1712,7 @@
     }
   });
 
-  // 初始渲染
+  // 初始渲染并连接云同步
   renderAll();
+  initCloudClient();
 })();

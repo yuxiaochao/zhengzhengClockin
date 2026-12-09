@@ -185,6 +185,63 @@ body {
   flex-wrap: wrap;
 }
 
+/* 云同步状态条 */
+.cloud-sync-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: linear-gradient(135deg, #f3f9ff, #fff9ee);
+  border: 2px solid #cbe4ff;
+  border-radius: var(--radius-md);
+  padding: 12px 18px;
+  margin-bottom: 18px;
+  box-shadow: 0 3px 0 rgba(182, 218, 255, 0.45);
+}
+
+.cloud-sync-bar.is-connected {
+  background: linear-gradient(135deg, #edfcf4, #f5fbff);
+  border-color: #9be3c0;
+  box-shadow: 0 3px 0 rgba(155, 227, 192, 0.45);
+}
+
+.cloud-sync-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cloud-badge {
+  font-size: 12px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #e3f1ff;
+  color: #2064a8;
+  border: 1.5px solid #b8dcff;
+}
+
+.cloud-sync-bar.is-connected .cloud-badge {
+  background: #dff7eb;
+  color: #167a4d;
+  border-color: #9be3c0;
+}
+
+.cloud-sync-text {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.cloud-sync-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
 .main-grid {
   display: grid;
   gap: 22px;
