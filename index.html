@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>每周满勤打卡 · 周六选礼物</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- 顶部演示模式提示条（仅演示模式开启时显示） -->
+  <div id="demo-banner" class="demo-banner hidden" role="status" aria-live="polite">
+    <div class="demo-banner-inner">
+      <span class="demo-badge">演示预览模式</span>
+      <span id="demo-banner-text">当前使用模拟日期与临时数据，不会修改你的真实打卡记录。</span>
+      <div class="demo-actions">
+        <label class="demo-date-label" for="demo-weekday-select">模拟今天：</label>
+        <select id="demo-weekday-select" class="demo-select" aria-label="选择模拟星期">
+          <option value="1">周一</option>
+          <option value="2">周二</option>
+          <option value="3">周三</option>
+          <option value="4">周四</option>
+          <option value="5">周五</option>
+          <option value="6">周六（结算日）</option>
+          <option value="0">周日（休息日）</option>
+        </select>
+        <button id="demo-fill-week-btn" type="button" class="btn btn-sm btn-soft">一键模拟周六满勤</button>
+        <button id="demo-exit-btn" type="button" class="btn btn-sm btn-outline">回到真实日期</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- 顶部栏 -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">🌟</div>
+        <div>
+          <h1 class="brand-title">小小满勤打卡屋</h1>
+          <p class="brand-subtitle">周一到周六每天集一颗 ⭐ · 周日好好休息 · 周六满勤选礼物 🎁</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="toggle-demo-btn" type="button" class="btn btn-ghost">演示周六结算</button>
+        <button id="open-gift-manager-btn" type="button" class="btn btn-secondary">管理礼物池</button>
+      </div>
+    </header>
+
+    <main class="main-grid">
+      <!-- 今日打卡主卡片 -->
+      <section class="card hero-card" aria-labelledby="hero-date-heading">
+        <div class="hero-top">
+          <div>
+            <span id="cycle-pill" class="cycle-pill">本周周期</span>
+            <h2 id="hero-date-heading" class="hero-date">--月--日 · 星期-</h2>
+            <p id="hero-status-desc" class="hero-desc">加载中...</p>
+          </div>
+          <div class="hero-progress-ring-wrap" aria-label="本周满勤进度">
+            <div class="progress-stat">
+              <span id="week-count-num" class="progress-num">0</span>
+              <span class="progress-denom">/ 6 天</span>
+            </div>
+            <span class="progress-caption">⭐ 本周集星进度</span>
+          </div>
+        </div>
+
+        <div class="hero-action-row">
+          <button id="checkin-btn" type="button" class="btn btn-primary btn-checkin">
+            <span id="checkin-btn-icon" aria-hidden="true">✓</span>
+            <span id="checkin-btn-text">今日打卡</span>
+          </button>
+          <button id="undo-checkin-btn" type="button" class="btn-link hidden">撤销今日打卡</button>
+          <button id="jump-gift-btn" type="button" class="btn btn-gold hidden">去挑选本周六礼物 🎉</button>
+        </div>
+
+        <div id="hero-settlement-banner" class="settlement-callout hidden" role="status"></div>
+      </section>
+
+      <!-- 周视图：多周足迹 + 本周/历史周周一至周六进度 + 周日休息 -->
+      <section class="card week-card" aria-labelledby="week-card-title">
+        <div class="section-head">
+          <div>
+            <h3 id="week-card-title" class="section-title">🗓️ 周视图 · 集星日历</h3>
+            <p id="week-range-subtitle" class="section-sub">周一至周六共 6 颗小星星，周日快乐休息</p>
+          </div>
+          <div class="week-progress-bar-wrap">
+            <div class="week-progress-track" aria-hidden="true">
+              <div id="week-progress-fill" class="week-progress-fill" style="width: 0%;"></div>
+            </div>
+            <span id="week-progress-label" class="week-progress-label">0%</span>
+          </div>
+        </div>
+
+        <div class="week-toolbar">
+          <div class="week-nav-group" role="group" aria-label="切换查看周次">
+            <button id="week-prev-btn" type="button" class="btn btn-sm btn-secondary">◀ 上一周</button>
+            <span id="week-nav-label" class="week-nav-label">本周 · --/-- - --/--</span>
+            <button id="week-next-btn" type="button" class="btn btn-sm btn-secondary">下一周 ▶</button>
+            <button id="week-today-btn" type="button" class="btn btn-sm btn-gold hidden">回到本周</button>
+          </div>
+          <span id="week-summary-pill" class="week-summary-pill"></span>
+        </div>
+
+        <div id="week-overview-strip" class="week-overview-strip" role="list" aria-label="最近每周集星概览">
+          <!-- JS 渲染最近 4 周对比卡片 -->
+        </div>
+
+        <div id="week-days-grid" class="week-days-grid" role="list">
+          <!-- JS 渲染所选周的周一至周六 + 周日休息 -->
+        </div>
+        <p id="demo-grid-tip" class="demo-grid-tip hidden">提示：在演示模式下，点击周一至周六任意卡片可切换打卡状态。</p>
+      </section>
+
+      <!-- 周六礼物池 -->
+      <section id="gift-section" class="card gift-card" aria-labelledby="gift-section-title">
+        <div class="section-head">
+          <div>
+            <h3 id="gift-section-title" class="section-title">🎁 周六礼物宝箱</h3>
+            <p id="gift-section-sub" class="section-sub">收集满本周 6 颗小星星，周六就能从宝箱里任选 1 份礼物！</p>
+          </div>
+          <button id="add-gift-inline-btn" type="button" class="btn btn-sm btn-secondary">+ 添加礼物</button>
+        </div>
+
+        <div id="gift-grid" class="gift-grid">
+          <!-- JS 渲染礼物卡片 -->
+        </div>
+      </section>
+
+      <!-- 统计与历史领取记录 -->
+      <section class="card history-card" aria-labelledby="history-section-title">
+        <div class="section-head">
+          <div>
+            <h3 id="history-section-title" class="section-title">🏆 成长小成就与礼物记录</h3>
+            <p class="section-sub">记住每一次认真坚持和周六收获的快乐礼物</p>
+          </div>
+          <button id="reset-all-btn" type="button" class="btn-link btn-link-muted">清空本地数据</button>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-box">
+            <span class="stat-label">⭐ 累计打卡天数</span>
+            <strong id="stat-total-days" class="stat-value">0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">🏅 满勤周数</span>
+            <strong id="stat-full-weeks" class="stat-value">0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">🎁 已领礼物数</span>
+            <strong id="stat-gifts-claimed" class="stat-value">0</strong>
+          </div>
+        </div>
+
+        <div id="history-list" class="history-list">
+          <!-- JS 渲染历史记录 -->
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 礼物管理弹窗 -->
+  <div id="gift-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="gift-modal-title">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h3 id="gift-modal-title" class="modal-title">管理周六礼物池</h3>
+        <button id="close-gift-modal-btn" type="button" class="icon-btn" aria-label="关闭弹窗">✕</button>
+      </div>
+
+      <form id="gift-form" class="gift-form">
+        <input type="hidden" id="gift-edit-id" value="" />
+        <div class="form-row">
+          <div class="form-field form-field-icon">
+            <label for="gift-icon-input">图标</label>
+            <input id="gift-icon-input" type="text" maxlength="4" value="🎁" placeholder="🎁" required />
+          </div>
+          <div class="form-field form-field-name">
+            <label for="gift-name-input">礼物名称</label>
+            <input id="gift-name-input" type="text" maxlength="24" placeholder="例如：喝一杯喜欢的奶茶" required />
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="gift-desc-input">备注说明（选填）</label>
+          <input id="gift-desc-input" type="text" maxlength="48" placeholder="例如：加双倍小料，快乐一整个周末" />
+        </div>
+        <div class="form-actions">
+          <button id="gift-form-submit" type="submit" class="btn btn-primary">添加到礼物池</button>
+          <button id="gift-form-cancel" type="button" class="btn btn-ghost hidden">取消编辑</button>
+          <button id="restore-default-gifts-btn" type="button" class="btn btn-outline">恢复默认礼物</button>
+        </div>
+      </form>
+
+      <div class="modal-divider"></div>
+      <p class="modal-list-label">当前礼物列表（至少保留 1 项）</p>
+      <ul id="manage-gift-list" class="manage-gift-list">
+        <!-- JS 渲染可编辑列表 -->
+      </ul>
+    </div>
+  </div>
+
+  <!-- 周六选礼物确认 / 庆祝弹窗 -->
+  <div id="celebrate-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="celebrate-title">
+    <div class="modal-panel celebrate-panel">
+      <div class="celebrate-emoji" id="celebrate-emoji" aria-hidden="true">🎉</div>
+      <h3 id="celebrate-title" class="celebrate-title">本周满勤达成！</h3>
+      <p id="celebrate-desc" class="celebrate-desc"></p>
+      <div class="celebrate-actions">
+        <button id="celebrate-confirm-btn" type="button" class="btn btn-gold">确认领取这份礼物</button>
+        <button id="celebrate-close-btn" type="button" class="btn btn-ghost">再看看别的</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 礼花层 -->
+  <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
