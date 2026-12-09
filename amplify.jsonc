@@ -1,0 +1,12 @@
+{
+  "name": "zhengzhengclockin",
+  "env": {
+    "production": {},
+    "preview": {}
+  },
+  "deploy": {
+    "install": "echo \"Static site, no install needed\"",
+    "build": "mkdir -p dist && cp index.html styles.css app.js dist/",
+    "output_directory": "dist"
+  }
+}
