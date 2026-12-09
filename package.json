@@ -1,0 +1,15 @@
+{
+  "name": "zhengzheng-clockin",
+  "version": "1.0.0",
+  "private": true,
+  "description": "每周满勤打卡 · 周六选礼物（AWS Amplify Gen 3 云端同步版）",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@aws-amplifygen3/backend-client-js": "^1.0.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}

@@ -50,6 +50,19 @@
       </div>
     </header>
 
+    <!-- 云端多端同步状态条 -->
+    <section id="cloud-sync-bar" class="cloud-sync-bar hidden" aria-label="云端同步状态">
+      <div class="cloud-sync-info">
+        <span id="cloud-sync-badge" class="cloud-badge">☁️ 本地保存</span>
+        <span id="cloud-sync-text" class="cloud-sync-text">登录家庭云账号后，手机、平板和电脑上的打卡与礼物记录实时同步。</span>
+      </div>
+      <div class="cloud-sync-actions">
+        <button id="cloud-login-btn" type="button" class="btn btn-sm btn-primary">登录 / 注册云账号</button>
+        <button id="cloud-sync-now-btn" type="button" class="btn btn-sm btn-secondary hidden">立即同步</button>
+        <button id="cloud-logout-btn" type="button" class="btn btn-sm btn-ghost hidden">退出账号</button>
+      </div>
+    </section>
+
     <main class="main-grid">
       <!-- 今日打卡主卡片 -->
       <section class="card hero-card" aria-labelledby="hero-date-heading">
@@ -214,9 +227,45 @@
     </div>
   </div>
 
+  <!-- 家庭云账号登录/注册弹窗 -->
+  <div id="auth-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="modal-panel auth-panel">
+      <div class="modal-head">
+        <h3 id="auth-modal-title" class="modal-title">☁️ 家庭云账号</h3>
+        <button id="close-auth-modal-btn" type="button" class="icon-btn" aria-label="关闭弹窗">✕</button>
+      </div>
+
+      <div class="auth-tabs" role="tablist">
+        <button id="auth-tab-signin" type="button" class="auth-tab is-active" role="tab" aria-selected="true">登录账号</button>
+        <button id="auth-tab-signup" type="button" class="auth-tab" role="tab" aria-selected="false">注册新家庭账号</button>
+      </div>
+
+      <form id="auth-form" class="gift-form">
+        <div id="auth-name-field" class="form-field hidden">
+          <label for="auth-name-input">家庭昵称</label>
+          <input id="auth-name-input" type="text" maxlength="24" placeholder="例如：正正一家" />
+        </div>
+        <div class="form-field">
+          <label for="auth-email-input">邮箱</label>
+          <input id="auth-email-input" type="email" autocomplete="email" placeholder="例如：family@example.com" required />
+        </div>
+        <div class="form-field">
+          <label for="auth-password-input">密码（至少 8 位）</label>
+          <input id="auth-password-input" type="password" minlength="8" autocomplete="current-password" placeholder="请输入至少 8 位密码" required />
+        </div>
+        <p id="auth-error-msg" class="auth-error-msg hidden" role="alert"></p>
+        <button id="auth-submit-btn" type="submit" class="btn btn-primary">登录并开启云同步</button>
+      </form>
+
+      <p class="auth-hint">💡 家长和孩子在不同设备登录同一个家庭账号，即可实时共享集星进度与礼物宝箱。</p>
+    </div>
+  </div>
+
   <!-- 礼花层 -->
   <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
 
-  <script src="app.js?v=20261209-2" defer></script>
+  <script src="config.js" defer></script>
+  <script src="amplify-client.js" defer></script>
+  <script src="app.js?v=20261209-3" defer></script>
 </body>
 </html>
