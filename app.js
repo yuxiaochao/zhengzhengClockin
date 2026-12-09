@@ -32,7 +32,6 @@
     demoFillWeekBtn: document.getElementById('demo-fill-week-btn'),
     demoExitBtn: document.getElementById('demo-exit-btn'),
     toggleDemoBtn: document.getElementById('toggle-demo-btn'),
-    openGiftManagerBtn: document.getElementById('open-gift-manager-btn'),
     addGiftInlineBtn: document.getElementById('add-gift-inline-btn'),
 
     cloudSyncBar: document.getElementById('cloud-sync-bar'),
@@ -556,11 +555,11 @@
       els.demoBanner.classList.remove('hidden');
       els.demoGridTip.classList.remove('hidden');
       els.demoWeekdaySelect.value = String(state.demoWeekday);
-      els.toggleDemoBtn.textContent = '退出演示模式';
+      els.toggleDemoBtn.textContent = '退出演示';
     } else {
       els.demoBanner.classList.add('hidden');
       els.demoGridTip.classList.add('hidden');
-      els.toggleDemoBtn.textContent = '演示周六结算';
+      els.toggleDemoBtn.textContent = '演示体验';
     }
   }
 
@@ -1617,7 +1616,6 @@
     renderWeekGrid(computeCycleSummary());
   });
 
-  els.openGiftManagerBtn.addEventListener('click', openGiftModal);
   els.addGiftInlineBtn.addEventListener('click', openGiftModal);
   els.closeGiftModalBtn.addEventListener('click', closeGiftModal);
   els.giftFormCancel.addEventListener('click', resetGiftForm);

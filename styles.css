@@ -179,9 +179,10 @@ body {
   color: var(--text-muted);
 }
 
-.header-actions {
+.history-actions {
   display: flex;
-  gap: 10px;
+  align-items: center;
+  gap: 8px;
   flex-wrap: wrap;
 }
 
@@ -1416,19 +1417,6 @@ body {
   .brand-subtitle {
     font-size: 11.5px;
     line-height: 1.35;
-  }
-
-  .header-actions {
-    width: 100%;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-  }
-
-  .header-actions .btn {
-    min-height: 40px;
-    padding: 6px 8px;
-    font-size: 13px;
   }
 
   .cloud-sync-bar {

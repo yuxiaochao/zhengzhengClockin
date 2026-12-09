@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@chinese-fonts/hcqyt@2.0.0/dist/ChillRoundFRegular/result.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@chinese-fonts/hcqyt@2.0.0/dist/ChillRoundFBold/result.css" />
-  <link rel="stylesheet" href="styles.css?v=20261209-11" />
+  <link rel="stylesheet" href="styles.css?v=20261209-12" />
 </head>
 <body>
   <!-- 顶部演示模式提示条（仅演示模式开启时显示） -->
@@ -44,10 +44,6 @@
           <h1 class="brand-title">政政满勤打卡屋</h1>
           <p class="brand-subtitle">周一到周六每天集一颗 ⭐ · 周日好好休息 · 周六满勤选礼物 🎁</p>
         </div>
-      </div>
-      <div class="header-actions">
-        <button id="toggle-demo-btn" type="button" class="btn btn-ghost">演示周六结算</button>
-        <button id="open-gift-manager-btn" type="button" class="btn btn-secondary">管理礼物池</button>
       </div>
     </header>
 
@@ -134,7 +130,7 @@
             <h3 id="gift-section-title" class="section-title">🎁 周六礼物宝箱</h3>
             <p id="gift-section-sub" class="section-sub">收集满本周 6 颗小星星，周六就能从宝箱里任选 1 份礼物！</p>
           </div>
-          <button id="add-gift-inline-btn" type="button" class="btn btn-sm btn-secondary">+ 添加礼物</button>
+          <button id="add-gift-inline-btn" type="button" class="btn btn-sm btn-secondary">⚙️ 管理礼物</button>
         </div>
 
         <div id="gift-grid" class="gift-grid">
@@ -149,7 +145,10 @@
             <h3 id="history-section-title" class="section-title">🏆 成长小成就与礼物记录</h3>
             <p class="section-sub">记住每一次认真坚持和周六收获的快乐礼物</p>
           </div>
-          <button id="reset-all-btn" type="button" class="btn-link btn-link-muted">清空本地数据</button>
+          <div class="history-actions">
+            <button id="toggle-demo-btn" type="button" class="btn-link btn-link-muted">演示体验</button>
+            <button id="reset-all-btn" type="button" class="btn-link btn-link-muted">清空本地数据</button>
+          </div>
         </div>
 
         <div class="stats-row">
@@ -259,6 +258,6 @@
 
   <script src="config.js" defer></script>
   <script src="amplify-client.js" defer></script>
-  <script src="app.js?v=20261209-11" defer></script>
+  <script src="app.js?v=20261209-12" defer></script>
 </body>
 </html>
