@@ -542,49 +542,7 @@ body {
   color: var(--text-muted);
 }
 
-/* 彩虹进度条 */
-.week-progress-bar-wrap {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 180px;
-}
-
-.week-progress-track {
-  flex: 1;
-  height: 14px;
-  background: #fff2de;
-  border-radius: 999px;
-  overflow: hidden;
-  border: 2px solid #eed6b7;
-}
-
-.week-progress-fill {
-  height: 100%;
-  background: linear-gradient(90deg, #ff7b6b 0%, #ffb732 50%, #27c27c 100%);
-  border-radius: 999px;
-  transition: width 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.week-progress-label {
-  font-size: 14px;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  color: #d97812;
-  min-width: 40px;
-  text-align: right;
-}
-
 /* 本周状态栏与次级往期周回顾 */
-.week-top-status {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-bottom: 14px;
-}
-
 .week-history-bar {
   margin-top: 18px;
   padding-top: 14px;
@@ -625,10 +583,12 @@ body {
 }
 
 .week-summary-pill {
+  display: inline-block;
   font-size: 12px;
   font-weight: 700;
   padding: 5px 12px;
   border-radius: 999px;
+  margin-bottom: 12px;
   background: var(--surface-soft);
   color: var(--text-muted);
   border: 1.5px solid var(--border);
@@ -1610,25 +1570,13 @@ body {
     display: none;
   }
 
-  .week-progress-bar-wrap {
-    width: 100%;
-    min-width: 0;
-  }
-
-  .week-top-status {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    width: 100%;
-    margin-bottom: 12px;
-  }
-
   .week-summary-pill {
-    flex: 1;
-    width: auto;
+    display: block;
+    width: 100%;
     text-align: center;
     font-size: 11.5px;
     padding: 5px 10px;
+    margin-bottom: 10px;
   }
 
   #week-makeup-btn {

@@ -54,8 +54,6 @@
 
     weekCardTitle: document.getElementById('week-card-title'),
     weekRangeSubtitle: document.getElementById('week-range-subtitle'),
-    weekProgressFill: document.getElementById('week-progress-fill'),
-    weekProgressLabel: document.getElementById('week-progress-label'),
     weekPrevBtn: document.getElementById('week-prev-btn'),
     weekNextBtn: document.getElementById('week-next-btn'),
     weekTodayBtn: document.getElementById('week-today-btn'),
@@ -748,14 +746,11 @@
       claim: s.currentClaim
     } : buildWeekSummary(s.data, viewedMonday);
 
-    var percent = Math.round((view.checkedCount / 6) * 100);
     var offsetTag = formatWeekOffsetTag(state.viewWeekOffset);
     els.weekCardTitle.textContent = state.viewWeekOffset === 0
       ? '🗓️ 本周集星日历'
       : '📜 往期集星 · ' + offsetTag;
     els.weekRangeSubtitle.textContent = offsetTag + '（' + view.weekLabel + '）· 周一至周六共 6 颗小星星，周日快乐休息';
-    els.weekProgressFill.style.width = percent + '%';
-    els.weekProgressLabel.textContent = percent + '%';
 
     els.weekNavLabel.textContent = offsetTag + ' · ' + view.weekLabel;
     if (state.viewWeekOffset === 0) {
@@ -777,7 +772,8 @@
     } else if (state.viewWeekOffset < 0) {
       els.weekSummaryPill.textContent = '📋 ' + offsetTag + ' · 收集了 ' + view.checkedCount + '/6 颗星星';
     } else {
-      els.weekSummaryPill.textContent = '⭐ 本周已集 ' + view.checkedCount + '/6 颗星星';
+      els.weekSummaryPill.classList.add('hidden');
+      els.weekSummaryPill.textContent = '';
     }
 
     renderWeekOverviewStrip(s);
