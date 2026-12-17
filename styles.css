@@ -861,11 +861,218 @@ body {
   font-weight: 600;
 }
 
-/* 礼物宝箱 */
+/* 礼物宝箱与幸运大转盘 */
 .gift-card.is-unlocked {
   border-color: #f4c152;
   background: linear-gradient(180deg, #fffdf0 0%, #ffffff 100%);
   box-shadow: 0 6px 0 rgba(244, 193, 82, 0.45), 0 14px 28px rgba(245, 158, 11, 0.12);
+}
+
+.wheel-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 20px 16px 18px;
+  margin-bottom: 18px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(180deg, #fff8e6 0%, #fffdf8 100%);
+  border: 2px dashed #f4cfa0;
+}
+
+.gift-card.is-unlocked .wheel-stage {
+  background: linear-gradient(180deg, #fff3cc 0%, #fffaf0 100%);
+  border-style: solid;
+  border-color: #f4c152;
+}
+
+.wheel-pointer {
+  position: relative;
+  z-index: 4;
+  width: 0;
+  height: 0;
+  margin-bottom: -24px;
+  border-left: 16px solid transparent;
+  border-right: 16px solid transparent;
+  border-top: 30px solid var(--primary);
+  filter: drop-shadow(0 3px 0 rgba(185, 50, 32, 0.45));
+  transition: transform 0.15s ease;
+}
+
+.wheel-pointer::after {
+  content: '';
+  position: absolute;
+  top: -35px;
+  left: -9px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffd166;
+  border: 3px solid #ffffff;
+  box-shadow: 0 2px 4px rgba(84, 58, 33, 0.25);
+}
+
+.wheel-stage.is-spinning .wheel-pointer {
+  animation: pointerTick 0.22s ease-in-out infinite alternate;
+}
+
+@keyframes pointerTick {
+  from {
+    transform: rotate(-6deg);
+  }
+  to {
+    transform: rotate(6deg);
+  }
+}
+
+.wheel-bezel {
+  position: relative;
+  width: 100%;
+  max-width: 316px;
+  aspect-ratio: 1;
+  padding: 10px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #ffd166, #f59e0b);
+  box-shadow:
+    0 7px 0 #d98206,
+    0 14px 28px rgba(217, 130, 6, 0.22),
+    inset 0 2px 4px rgba(255, 255, 255, 0.65);
+}
+
+.wheel-stage.is-locked .wheel-bezel {
+  background: linear-gradient(145deg, #f3dec1, #e5c69d);
+  box-shadow:
+    0 6px 0 #cfa97c,
+    0 10px 22px rgba(84, 58, 33, 0.12);
+}
+
+.wheel-rotator {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #fffdf9;
+  border: 3px solid #ffffff;
+  will-change: transform;
+  transition: transform 4.2s cubic-bezier(0.12, 0.85, 0.22, 1);
+}
+
+.wheel-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.wheel-center-btn {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: 4px solid #ffffff;
+  background: linear-gradient(180deg, #ff816d 0%, #ff5c47 100%);
+  color: #ffffff;
+  box-shadow: 0 5px 0 #d94430, 0 8px 18px rgba(217, 68, 48, 0.35);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  cursor: pointer;
+  font-family: inherit;
+  padding: 0;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+  z-index: 3;
+}
+
+.wheel-center-btn:hover:not(:disabled) {
+  transform: translate(-50%, -52%) scale(1.04);
+}
+
+.wheel-center-btn:active:not(:disabled) {
+  transform: translate(-50%, -46%) scale(0.97);
+  box-shadow: 0 2px 0 #d94430;
+}
+
+.wheel-center-btn:disabled {
+  background: linear-gradient(180deg, #e5d8c8 0%, #d4c2ae 100%);
+  box-shadow: 0 4px 0 #b8a38c;
+  color: #6b5848;
+  cursor: not-allowed;
+}
+
+.wheel-center-emoji {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.wheel-center-text {
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.wheel-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 360px;
+}
+
+.wheel-spin-cta {
+  width: 100%;
+  min-height: 48px;
+  font-size: 16px;
+}
+
+.wheel-spin-cta:disabled {
+  background: #efe4d6;
+  color: #8f7b69;
+  box-shadow: 0 3px 0 #dccbb6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.wheel-status-text {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-align: center;
+  line-height: 1.45;
+}
+
+.gift-card.is-unlocked .wheel-status-text {
+  color: #b46500;
+}
+
+.wheel-pool-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.wheel-pool-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.wheel-pool-count {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 3px 10px;
 }
 
 .gift-grid {
@@ -1689,6 +1896,40 @@ body {
 
   .day-tile.is-rest .day-status-text {
     margin-left: auto;
+    font-size: 12px;
+  }
+
+  .wheel-stage {
+    padding: 16px 10px 14px;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .wheel-bezel {
+    max-width: 276px;
+    padding: 8px;
+  }
+
+  .wheel-center-btn {
+    width: 60px;
+    height: 60px;
+    border-width: 3px;
+  }
+
+  .wheel-center-emoji {
+    font-size: 18px;
+  }
+
+  .wheel-center-text {
+    font-size: 11px;
+  }
+
+  .wheel-spin-cta {
+    min-height: 46px;
+    font-size: 15px;
+  }
+
+  .wheel-status-text {
     font-size: 12px;
   }
 

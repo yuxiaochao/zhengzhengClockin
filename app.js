@@ -19,7 +19,9 @@
     demoMode: false,
     demoWeekday: 6, // 默认演示周六
     demoData: null,
-    pendingGiftId: null,
+    isSpinning: false,
+    wheelRotation: 0,
+    spinCleanup: null,
     viewWeekOffset: 0, // 0=本周, -1=上周, +1=下周
     backend: null,
     cloudSyncStatus: ''
@@ -65,6 +67,14 @@
 
     giftSection: document.getElementById('gift-section'),
     giftSectionSub: document.getElementById('gift-section-sub'),
+    wheelStage: document.getElementById('wheel-stage'),
+    wheelRotator: document.getElementById('wheel-rotator'),
+    giftWheelCanvas: document.getElementById('gift-wheel-canvas'),
+    wheelCenterBtn: document.getElementById('wheel-center-btn'),
+    wheelCenterText: document.getElementById('wheel-center-text'),
+    spinWheelBtn: document.getElementById('spin-wheel-btn'),
+    wheelStatusText: document.getElementById('wheel-status-text'),
+    wheelPoolCount: document.getElementById('wheel-pool-count'),
     giftGrid: document.getElementById('gift-grid'),
 
     statTotalDays: document.getElementById('stat-total-days'),
@@ -90,7 +100,6 @@
     celebrateTitle: document.getElementById('celebrate-title'),
     celebrateDesc: document.getElementById('celebrate-desc'),
     celebrateConfirmBtn: document.getElementById('celebrate-confirm-btn'),
-    celebrateCloseBtn: document.getElementById('celebrate-close-btn'),
 
     makeupModal: document.getElementById('makeup-modal'),
     closeMakeupModalBtn: document.getElementById('close-makeup-modal-btn'),
@@ -618,11 +627,11 @@
           els.heroSettlementBanner.classList.add('is-success');
           els.heroSettlementBanner.textContent = '🎁 本周已领取礼物：' + s.currentClaim.giftIcon + ' ' + s.currentClaim.giftName;
         } else if (s.isFullAttendance) {
-          els.heroStatusDesc.textContent = '哇！周一到周六 6 颗小星星全部集齐啦，快去下方挑选 1 份礼物吧！';
+          els.heroStatusDesc.textContent = '哇！周一到周六 6 颗小星星全部集齐啦，快去下方转动幸运大转盘吧！';
           els.jumpGiftBtn.classList.remove('hidden');
           els.heroSettlementBanner.classList.remove('hidden');
           els.heroSettlementBanner.classList.add('is-gold');
-          els.heroSettlementBanner.textContent = '🎁 周六礼物宝箱已打开：快到下方「周六礼物宝箱」选一份最喜欢的礼物！';
+          els.heroSettlementBanner.textContent = '🎡 周六幸运大转盘已解锁：快去转盘抽出本周礼物吧！';
         } else {
           els.heroStatusDesc.textContent = '今天（周六）也打卡成功啦！本周一共集到了 ' + s.checkedCount + '/6 颗小星星。';
           els.heroSettlementBanner.classList.remove('hidden');
@@ -643,10 +652,10 @@
 
       if (s.isSaturday) {
         if (s.missedEarlierCount === 0) {
-          els.heroStatusDesc.textContent = '今天是周六开宝箱日！周一到周五都全勤啦，点一下打卡就能选礼物！';
+          els.heroStatusDesc.textContent = '今天是周六开奖日！周一到周五都全勤啦，点一下打卡就能转动幸运转盘！';
           els.heroSettlementBanner.classList.remove('hidden');
           els.heroSettlementBanner.classList.add('is-gold');
-          els.heroSettlementBanner.textContent = '✨ 就差最后一颗星星啦：点击「今日打卡」马上解锁周六选礼物！';
+          els.heroSettlementBanner.textContent = '✨ 就差最后一颗星星啦：点击「今日打卡」马上解锁周六幸运大转盘！';
         } else {
           els.heroStatusDesc.textContent = '今天是周六哦（本周少了 ' + s.missedEarlierCount + ' 颗星星，暂时开不了宝箱，不过今天也可以继续打卡集星！）。';
         }
@@ -853,23 +862,201 @@
     });
   }
 
+  var WHEEL_PALETTE = [
+    '#ffe394',
+    '#ffc0b3',
+    '#bdeed3',
+    '#c2e2ff',
+    '#ffd6ea',
+    '#dfd2ff',
+    '#ffe9b8',
+    '#c8f2c2'
+  ];
+
+  function wrapWheelLabel(name, maxCharsPerLine, maxLines) {
+    var clean = String(name || '神秘礼物').trim();
+    if (!clean) clean = '神秘礼物';
+    var lines = [];
+    var idx = 0;
+    while (idx < clean.length && lines.length < maxLines) {
+      var remaining = clean.slice(idx);
+      if (lines.length === maxLines - 1 && remaining.length > maxCharsPerLine) {
+        lines.push(remaining.slice(0, maxCharsPerLine - 1) + '…');
+        break;
+      }
+      lines.push(remaining.slice(0, maxCharsPerLine));
+      idx += maxCharsPerLine;
+    }
+    return lines;
+  }
+
+  function drawGiftWheel(gifts) {
+    var canvas = els.giftWheelCanvas;
+    if (!canvas) return;
+    var ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    var size = canvas.width;
+    var cx = size / 2;
+    var cy = size / 2;
+    var radius = size / 2 - 8;
+
+    ctx.clearRect(0, 0, size, size);
+
+    if (!gifts || gifts.length === 0) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.fillStyle = '#fff3df';
+      ctx.fill();
+      ctx.fillStyle = '#7d6d60';
+      ctx.font = '700 24px ChillRoundFBold, ChillRoundFRegular, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('请先添加礼物', cx, cy);
+      return;
+    }
+
+    var total = gifts.length;
+    if (total === 1) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.fillStyle = WHEEL_PALETTE[0];
+      ctx.fill();
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = '52px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+      ctx.fillText(gifts[0].icon || '🎁', cx, cy - 115);
+
+      var singleLines = wrapWheelLabel(gifts[0].name, 8, 2);
+      ctx.fillStyle = '#32261e';
+      ctx.font = '800 24px ChillRoundFBold, ChillRoundFRegular, sans-serif';
+      singleLines.forEach(function (line, lineIdx) {
+        ctx.fillText(line, cx, cy - 55 + lineIdx * 30);
+      });
+      return;
+    }
+
+    var sliceAngle = (Math.PI * 2) / total;
+    var maxChars = total <= 6 ? 6 : (total <= 8 ? 5 : 4);
+    var emojiFontPx = total <= 8 ? 38 : 30;
+    var textFontPx = total <= 6 ? 19 : (total <= 8 ? 17 : 15);
+    var lineStep = textFontPx + 4;
+
+    for (var i = 0; i < total; i++) {
+      var gift = gifts[i];
+      var startAngle = -Math.PI / 2 + i * sliceAngle;
+      var endAngle = startAngle + sliceAngle;
+      var midAngle = startAngle + sliceAngle / 2;
+
+      var color = WHEEL_PALETTE[i % WHEEL_PALETTE.length];
+      if (i === total - 1 && (i % WHEEL_PALETTE.length) === 0) {
+        color = WHEEL_PALETTE[1];
+      }
+
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, radius, startAngle, endAngle);
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#ffffff';
+      ctx.stroke();
+
+      // 扇区外缘小装饰圆点
+      var dotX = cx + Math.cos(startAngle) * (radius - 14);
+      var dotY = cy + Math.sin(startAngle) * (radius - 14);
+      ctx.beginPath();
+      ctx.arc(dotX, dotY, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+
+      // 绘制扇区内的图标与礼物名称（切线正向朝外）
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(midAngle + Math.PI / 2);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      ctx.font = emojiFontPx + 'px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+      ctx.fillText(gift.icon || '🎁', 0, -radius * 0.77);
+
+      var labelLines = wrapWheelLabel(gift.name, maxChars, 2);
+      ctx.fillStyle = '#32261e';
+      ctx.font = '800 ' + textFontPx + 'px ChillRoundFBold, ChillRoundFRegular, sans-serif';
+      var baseTextY = labelLines.length === 1 ? -radius * 0.52 : -radius * 0.56;
+      for (var li = 0; li < labelLines.length; li++) {
+        ctx.fillText(labelLines[li], 0, baseTextY + li * lineStep);
+      }
+
+      ctx.restore();
+    }
+  }
+
   function renderGifts(s) {
     els.giftGrid.innerHTML = '';
+    var giftsCount = s.data.gifts.length;
+    if (els.wheelPoolCount) {
+      els.wheelPoolCount.textContent = '共 ' + giftsCount + ' 份礼物';
+    }
 
-    if (s.canSelectGift) {
+    drawGiftWheel(s.data.gifts);
+
+    var canSpinNow = s.canSelectGift && giftsCount > 0 && !state.isSpinning;
+    els.wheelStage.classList.toggle('is-locked', !s.canSelectGift);
+    els.wheelStage.classList.toggle('is-spinning', state.isSpinning);
+
+    if (els.spinWheelBtn) {
+      els.spinWheelBtn.disabled = !canSpinNow;
+    }
+    if (els.wheelCenterBtn) {
+      els.wheelCenterBtn.disabled = !canSpinNow;
+    }
+    if (els.addGiftInlineBtn) {
+      els.addGiftInlineBtn.disabled = state.isSpinning;
+    }
+
+    if (state.isSpinning) {
       els.giftSection.classList.add('is-unlocked');
-      els.giftSectionSub.textContent = '🎉 6 颗小星星集齐啦！快挑 1 份喜欢的礼物作为周六奖励吧：';
+      els.giftSectionSub.textContent = '🎡 转盘正在飞快旋转，看看今天会抽中哪份惊喜礼物！';
+      if (els.spinWheelBtn) els.spinWheelBtn.textContent = '🎡 转盘抽奖中...';
+      if (els.wheelCenterText) els.wheelCenterText.textContent = '转呀转';
+      if (els.wheelStatusText) els.wheelStatusText.textContent = '✨ 指针马上停下啦，准备揭晓本周礼物！';
+    } else if (s.canSelectGift) {
+      els.giftSection.classList.add('is-unlocked');
+      els.giftSectionSub.textContent = '🎉 6 颗小星星集齐啦！点击「开始幸运抽奖」转动本周周六大转盘：';
+      if (els.spinWheelBtn) els.spinWheelBtn.textContent = giftsCount > 0 ? '🎡 开始幸运抽奖！' : '请先添加礼物';
+      if (els.wheelCenterText) els.wheelCenterText.textContent = '抽奖';
+      if (els.wheelStatusText) els.wheelStatusText.textContent = '🌟 周六满勤解锁成功！点击按钮或转盘中心开始抽奖';
     } else if (s.currentClaim) {
       els.giftSection.classList.remove('is-unlocked');
-      els.giftSectionSub.textContent = '本周礼物已经选好啦（' + s.currentClaim.giftIcon + ' ' + s.currentClaim.giftName + '），下周一再来集星星！';
+      els.giftSectionSub.textContent = '本周转盘礼物已经揭晓啦（' + s.currentClaim.giftIcon + ' ' + s.currentClaim.giftName + '），下周一再来集星星！';
+      if (els.spinWheelBtn) els.spinWheelBtn.textContent = '🎉 本周已抽中：' + s.currentClaim.giftIcon + ' ' + s.currentClaim.giftName;
+      if (els.wheelCenterText) els.wheelCenterText.textContent = '已领奖';
+      if (els.wheelStatusText) els.wheelStatusText.textContent = '下周周一至周六重新集齐 6 颗小星星，周六再转一次！';
     } else if (s.isSaturday && !s.isFullAttendance) {
       els.giftSection.classList.remove('is-unlocked');
-      els.giftSectionSub.textContent = s.missedEarlierCount === 0
-        ? '集齐今天这颗小星星，马上就能从宝箱里任选 1 份礼物！'
-        : '本周还没有集齐 6 颗小星星，宝箱先锁住啦，下周一定可以的！';
+      var noMissToday = s.missedEarlierCount === 0;
+      els.giftSectionSub.textContent = noMissToday
+        ? '集齐今天这颗小星星，马上就能转动周六幸运大转盘！'
+        : '本周还没有集齐 6 颗小星星，转盘先休息一下，下周一定可以的！';
+      if (els.spinWheelBtn) els.spinWheelBtn.textContent = noMissToday ? '⭐ 打完今天卡就能抽奖啦' : '🔒 本周未满勤（下周一再战）';
+      if (els.wheelCenterText) els.wheelCenterText.textContent = '待解锁';
+      if (els.wheelStatusText) {
+        els.wheelStatusText.textContent = noMissToday
+          ? '完成今日打卡后，周六转盘立刻解锁'
+          : '还差 ' + (6 - s.checkedCount) + ' 颗星星，支持在上方「补打卡」补齐过往日期哦';
+      }
     } else {
       els.giftSection.classList.remove('is-unlocked');
-      els.giftSectionSub.textContent = '周一至周六每天集一颗小星星，周六就能从宝箱里自选 1 份礼物。';
+      els.giftSectionSub.textContent = '周一至周六每天集一颗小星星，周六就能转动转盘抽 1 份礼物。';
+      if (els.spinWheelBtn) els.spinWheelBtn.textContent = '🔒 集满 6 颗星星周六开启抽奖';
+      if (els.wheelCenterText) els.wheelCenterText.textContent = '周六开';
+      if (els.wheelStatusText) {
+        els.wheelStatusText.textContent = '本周进度 ' + s.checkedCount + ' / 6 颗星星，周六满勤即可转动转盘';
+      }
     }
 
     s.data.gifts.forEach(function (gift) {
@@ -907,21 +1094,18 @@
       if (isChosenThisWeek) {
         var badge = document.createElement('span');
         badge.className = 'history-tag';
-        badge.textContent = '本周已选择';
+        badge.textContent = '🎉 本周抽中';
         footer.appendChild(badge);
-      } else if (s.canSelectGift) {
-        var chooseBtn = document.createElement('button');
-        chooseBtn.type = 'button';
-        chooseBtn.className = 'btn btn-sm btn-gold';
-        chooseBtn.textContent = '选择这件礼物';
-        chooseBtn.addEventListener('click', function () {
-          openCelebrateModal(gift);
-        });
-        footer.appendChild(chooseBtn);
       } else {
         var hint = document.createElement('span');
         hint.className = 'gift-lock-hint';
-        hint.textContent = s.currentClaim ? '本周已领过其他礼物' : '周六满勤后解锁';
+        if (s.canSelectGift) {
+          hint.textContent = '🎯 转盘候选中';
+        } else if (s.currentClaim) {
+          hint.textContent = '本周已领过其他礼物';
+        } else {
+          hint.textContent = '🎡 周六转盘奖品';
+        }
         footer.appendChild(hint);
       }
 
@@ -1386,42 +1570,30 @@
     clearMakeupFeedback();
   }
 
-  /* ---------------- 领奖确认弹窗 ---------------- */
+  /* ---------------- 转盘抽奖与中奖庆祝 ---------------- */
+
+  function cancelPendingWheelSpin() {
+    if (typeof state.spinCleanup === 'function') {
+      state.spinCleanup();
+      state.spinCleanup = null;
+    }
+    state.isSpinning = false;
+  }
 
   function openCelebrateModal(gift) {
-    state.pendingGiftId = gift.id;
     els.celebrateEmoji.textContent = gift.icon || '🎁';
-    els.celebrateTitle.textContent = '领取「' + gift.name + '」？';
+    els.celebrateTitle.textContent = '🎉 恭喜抽中「' + gift.name + '」！';
     els.celebrateDesc.textContent = gift.description
-      ? gift.description + '（确认后将记录为本周六满勤礼物）'
-      : '恭喜你完成本周一至周六 6 天满勤打卡，确认领取这份奖励吗？';
+      ? gift.description + '（已为你记录为本周六满勤幸运礼物）'
+      : '太棒啦！本周一至周六 6 颗小星星全部集齐，这份周六幸运礼物归你啦！';
     els.celebrateModal.classList.remove('hidden');
   }
 
   function closeCelebrateModal() {
-    state.pendingGiftId = null;
     els.celebrateModal.classList.add('hidden');
   }
 
-  function confirmClaimGift() {
-    var s = computeCycleSummary();
-    if (!s.canSelectGift || !state.pendingGiftId) {
-      closeCelebrateModal();
-      return;
-    }
-
-    var chosen = null;
-    for (var i = 0; i < s.data.gifts.length; i++) {
-      if (s.data.gifts[i].id === state.pendingGiftId) {
-        chosen = s.data.gifts[i];
-        break;
-      }
-    }
-    if (!chosen) {
-      closeCelebrateModal();
-      return;
-    }
-
+  function recordGiftClaim(s, chosen) {
     var claimRecord = {
       weekKey: s.weekKey,
       weekLabel: s.weekLabel,
@@ -1433,9 +1605,9 @@
     s.data.claims.push(claimRecord);
 
     saveActiveData();
-    closeCelebrateModal();
     renderAll();
     launchConfetti();
+    openCelebrateModal(chosen);
 
     runCloudOp(function () {
       return state.backend.from('claims').upsert(
@@ -1451,6 +1623,77 @@
         { onConflict: 'owner_id,week_key' }
       );
     }, '记录周六礼物');
+  }
+
+  function handleSpinWheel() {
+    var s = computeCycleSummary();
+    if (state.isSpinning || !s.canSelectGift || !s.data.gifts.length) return;
+
+    var gifts = s.data.gifts;
+    var chosenIndex = Math.floor(Math.random() * gifts.length);
+    var chosenGift = gifts[chosenIndex];
+
+    var sliceDeg = 360 / gifts.length;
+    var jitter = gifts.length === 1 ? 0 : (Math.random() - 0.5) * 0.56;
+    var targetLocalDeg = (chosenIndex + 0.5 + jitter) * sliceDeg;
+    var neededMod = (360 - (targetLocalDeg % 360) + 360) % 360;
+    var currentMod = ((state.wheelRotation % 360) + 360) % 360;
+    var deltaMod = (neededMod - currentMod + 360) % 360;
+    var fullTurns = 5 + Math.floor(Math.random() * 2);
+    var nextRotation = state.wheelRotation + fullTurns * 360 + deltaMod;
+
+    state.isSpinning = true;
+    state.wheelRotation = nextRotation;
+    renderGifts(s);
+
+    var settled = false;
+    var fallbackTimer = null;
+
+    function cleanupListeners() {
+      if (fallbackTimer !== null) {
+        clearTimeout(fallbackTimer);
+        fallbackTimer = null;
+      }
+      els.wheelRotator.removeEventListener('transitionend', onTransitionEnd);
+    }
+
+    function finishSpin() {
+      if (settled) return;
+      settled = true;
+      cleanupListeners();
+      state.spinCleanup = null;
+      state.isSpinning = false;
+
+      var latest = computeCycleSummary();
+      if (!latest.canSelectGift) {
+        renderAll();
+        return;
+      }
+
+      var matchedGift = chosenGift;
+      for (var i = 0; i < latest.data.gifts.length; i++) {
+        if (latest.data.gifts[i].id === chosenGift.id) {
+          matchedGift = latest.data.gifts[i];
+          break;
+        }
+      }
+      recordGiftClaim(latest, matchedGift);
+    }
+
+    function onTransitionEnd(e) {
+      if (e.target === els.wheelRotator && e.propertyName === 'transform') {
+        finishSpin();
+      }
+    }
+
+    state.spinCleanup = cleanupListeners;
+    els.wheelRotator.addEventListener('transitionend', onTransitionEnd);
+    fallbackTimer = setTimeout(finishSpin, 4400);
+
+    // 确保下一帧触发 CSS transition
+    window.requestAnimationFrame(function () {
+      els.wheelRotator.style.transform = 'rotate(' + nextRotation + 'deg)';
+    });
   }
 
   /* ---------------- 演示模式（不污染真实数据） ---------------- */
@@ -1473,6 +1716,7 @@
   }
 
   function enterDemoMode() {
+    cancelPendingWheelSpin();
     state.demoMode = true;
     state.demoWeekday = 6;
     state.viewWeekOffset = 0;
@@ -1481,6 +1725,7 @@
   }
 
   function exitDemoMode() {
+    cancelPendingWheelSpin();
     state.demoMode = false;
     state.demoData = null;
     state.viewWeekOffset = 0;
@@ -1626,8 +1871,10 @@
     if (e.target === els.giftModal) closeGiftModal();
   });
 
-  els.celebrateConfirmBtn.addEventListener('click', confirmClaimGift);
-  els.celebrateCloseBtn.addEventListener('click', closeCelebrateModal);
+  els.spinWheelBtn.addEventListener('click', handleSpinWheel);
+  els.wheelCenterBtn.addEventListener('click', handleSpinWheel);
+
+  els.celebrateConfirmBtn.addEventListener('click', closeCelebrateModal);
   els.celebrateModal.addEventListener('click', function (e) {
     if (e.target === els.celebrateModal) closeCelebrateModal();
   });

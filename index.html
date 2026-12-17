@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@chinese-fonts/hcqyt@2.0.0/dist/ChillRoundFRegular/result.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@chinese-fonts/hcqyt@2.0.0/dist/ChillRoundFBold/result.css" />
-  <link rel="stylesheet" href="styles.css?v=20261209-12" />
+  <link rel="stylesheet" href="styles.css?v=20261217-1" />
 </head>
 <body>
   <!-- 顶部演示模式提示条（仅演示模式开启时显示） -->
@@ -83,7 +83,7 @@
           </button>
           <button id="open-makeup-btn" type="button" class="btn btn-secondary hidden">🪄 补打卡</button>
           <button id="undo-checkin-btn" type="button" class="btn-link hidden">撤销今日打卡</button>
-          <button id="jump-gift-btn" type="button" class="btn btn-gold hidden">去挑选本周六礼物 🎉</button>
+          <button id="jump-gift-btn" type="button" class="btn btn-gold hidden">去转盘抽周六礼物 🎡</button>
         </div>
 
         <div id="hero-settlement-banner" class="settlement-callout hidden" role="status"></div>
@@ -123,18 +123,41 @@
         </div>
       </section>
 
-      <!-- 周六礼物池 -->
+      <!-- 周六幸运大转盘 -->
       <section id="gift-section" class="card gift-card" aria-labelledby="gift-section-title">
         <div class="section-head">
           <div>
-            <h3 id="gift-section-title" class="section-title">🎁 周六礼物宝箱</h3>
-            <p id="gift-section-sub" class="section-sub">收集满本周 6 颗小星星，周六就能从宝箱里任选 1 份礼物！</p>
+            <h3 id="gift-section-title" class="section-title">🎡 周六幸运大转盘</h3>
+            <p id="gift-section-sub" class="section-sub">收集满本周 6 颗小星星，周六就能转动转盘抽 1 份礼物！</p>
           </div>
           <button id="add-gift-inline-btn" type="button" class="btn btn-sm btn-secondary">⚙️ 管理礼物</button>
         </div>
 
+        <div id="wheel-stage" class="wheel-stage">
+          <div class="wheel-pointer" aria-hidden="true"></div>
+          <div class="wheel-bezel">
+            <div id="wheel-rotator" class="wheel-rotator">
+              <canvas id="gift-wheel-canvas" class="wheel-canvas" width="640" height="640" aria-label="周六礼物抽奖转盘"></canvas>
+            </div>
+            <button id="wheel-center-btn" type="button" class="wheel-center-btn" aria-label="转动幸运转盘">
+              <span class="wheel-center-emoji" aria-hidden="true">🎡</span>
+              <span id="wheel-center-text" class="wheel-center-text">抽奖</span>
+            </button>
+          </div>
+
+          <div class="wheel-controls">
+            <button id="spin-wheel-btn" type="button" class="btn btn-gold wheel-spin-cta">🎡 开始幸运抽奖</button>
+            <p id="wheel-status-text" class="wheel-status-text" role="status">收集满本周 6 颗小星星，周六即可转动转盘</p>
+          </div>
+        </div>
+
+        <div class="wheel-pool-head">
+          <span class="wheel-pool-title">🎁 本轮转盘奖品池</span>
+          <span id="wheel-pool-count" class="wheel-pool-count">共 6 份礼物</span>
+        </div>
+
         <div id="gift-grid" class="gift-grid">
-          <!-- JS 渲染礼物卡片 -->
+          <!-- JS 渲染礼物奖品卡片 -->
         </div>
       </section>
 
@@ -212,15 +235,14 @@
     </div>
   </div>
 
-  <!-- 周六选礼物确认 / 庆祝弹窗 -->
+  <!-- 周六抽奖中奖庆祝弹窗 -->
   <div id="celebrate-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="celebrate-title">
     <div class="modal-panel celebrate-panel">
       <div class="celebrate-emoji" id="celebrate-emoji" aria-hidden="true">🎉</div>
-      <h3 id="celebrate-title" class="celebrate-title">本周满勤达成！</h3>
+      <h3 id="celebrate-title" class="celebrate-title">恭喜抽中幸运礼物！</h3>
       <p id="celebrate-desc" class="celebrate-desc"></p>
       <div class="celebrate-actions">
-        <button id="celebrate-confirm-btn" type="button" class="btn btn-gold">确认领取这份礼物</button>
-        <button id="celebrate-close-btn" type="button" class="btn btn-ghost">再看看别的</button>
+        <button id="celebrate-confirm-btn" type="button" class="btn btn-gold">太开心啦，收下礼物 ✨</button>
       </div>
     </div>
   </div>
@@ -258,6 +280,6 @@
 
   <script src="config.js" defer></script>
   <script src="amplify-client.js" defer></script>
-  <script src="app.js?v=20261209-12" defer></script>
+  <script src="app.js?v=20261217-1" defer></script>
 </body>
 </html>
