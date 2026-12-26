@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 440">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#88d8f3"/><stop offset=".68" stop-color="#bef3ee"/><stop offset="1" stop-color="#fcf5cb"/>
+    </linearGradient>
+    <linearGradient id="cloud" x2="0" y2="1">
+      <stop stop-color="#fffcf3"/><stop offset="1" stop-color="#fff7dd"/>
+    </linearGradient>
+    <path id="star" d="m0-15 4.8 9.7 10.7 1.7-7.6 7.5 1.7 10.4L0 9.6l-9.6 4.7 1.7-10.4-7.6-7.5 10.7-1.7Z" stroke="#ac6330" stroke-width="2.3" stroke-linejoin="round" fill="#ffd447"/>
+    <path id="glint" d="M0-10Q1-1 8 0 1 1 0 10-1 1-8 0-1-1 0-10Z" fill="white" stroke="white" stroke-width="3" stroke-linejoin="round"/>
+    <g id="flags" stroke-width="2.5" stroke-linejoin="round">
+      <path d="M-8 77Q100 59 170-12" fill="none" stroke="#827066"/>
+      <path d="m2 75 26-6-5 32Z" stroke="#c67340" fill="#ffd964"/>
+      <path d="m36 67 27-10-3 34Z" stroke="#b34b57" fill="#ff837d"/>
+      <path d="m70 54 26-12v33Z" stroke="#48839a" fill="#7ddacb"/>
+      <path d="m103 38 23-14 3 32Z" stroke="#c67340" fill="#ffcb41"/>
+      <path d="m132 20 20-16 8 31Z" stroke="#b34b57" fill="#ff8ca8"/>
+      <path d="m42 67 15-5m53-24 11-7" stroke="#fff1b4" stroke-linecap="round"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h480v440H0Z"/>
+  <path fill="#fff" opacity=".17" d="M240 220 0 77v60Zm0 0L42 0h66Zm0 0L188 0h48Zm0 0L338 0h70Zm0 0L480 22v64Zm0 0L480 172v44Zm0 0L480 289v60Zm0 0L0 348v-60Zm0 0L0 239v-46Z"/>
+  <g fill="#fff" opacity=".67">
+    <path d="M-10 28Q21-14 34 16c23-11 40 6 43 19q25-1 26 14H-10Z"/>
+    <path d="M494 110q-35-18-46 21-26-6-34 16h80Z"/>
+    <path d="M-10 168q20-13 32 4 24-2 26 15h-58Z"/>
+  </g>
+  <use href="#flags"/><use href="#flags" transform="translate(480) scale(-1 1)"/>
+  <use href="#star" transform="translate(52 135) rotate(-16)"/>
+  <use href="#star" transform="translate(446 211) rotate(19) scale(.9)"/>
+  <use href="#star" transform="translate(345 40) rotate(12) scale(.52)"/>
+  <use href="#star" transform="translate(26 267) rotate(15) scale(.72)"/>
+  <use href="#glint" x="21" y="114"/><use href="#glint" x="99" y="73"/><use href="#glint" x="177" y="26"/>
+  <use href="#glint" x="45" y="216"/><use href="#glint" x="313" y="23"/><use href="#glint" x="420" y="110"/>
+  <use href="#glint" x="436" y="260"/><use href="#glint" x="91" y="314"/>
+  <g fill="none" stroke-width="6" stroke-linecap="round">
+    <path stroke="#ff7473" d="m25 222-6 9m439-71 4 8M147 54l6 5m285 217-6 8"/>
+    <path stroke="#a08ce3" d="m52 267 6 6m349 40 6-7M113 16l4 4m289 73-6 6"/>
+    <path stroke="#fffbcb" d="m25 149 5-4m430 96-3 6m-68-227-7 3"/>
+    <path stroke="#ffae37" d="m66 23 3 11m358 136 5-6M309 52l-4 10"/>
+  </g>
+  <path fill="#fff" opacity=".7" d="M0 300q33-19 56 10 39-2 43 41h258q11-51 58-34 20-43 65-30v153H0Z"/>
+  <path fill="url(#cloud)" d="M0 365q27-15 55 14 41-45 83-9 42-19 66 30h108q29-66 79-29 37-44 89-25v94H0Z"/>
+  <ellipse cx="240" cy="424" rx="171" ry="11" fill="#f2c992" opacity=".54"/>
+  <!-- 转盘底座 -->
+  <g stroke="#633744" stroke-width="4" stroke-linejoin="round">
+    <path d="m159 342-33 70h228l-33-70Z" fill="#ff8055"/>
+    <path d="m157 374-14 35h194l-14-35Z" fill="#c94b42" stroke="none"/>
+    <rect x="111" y="400" width="258" height="26" rx="13" fill="#f48829"/>
+    <rect x="111" y="394" width="258" height="23" rx="11" fill="#ffda5a"/>
+    <path d="M127 401h226" stroke="#fff4b2" stroke-linecap="round"/>
+  </g>
+  <!-- 欢呼的小兔 -->
+  <g transform="translate(13 312) rotate(-9 55 65)" stroke="#673845" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <path fill="#fffef3" d="M25 52C10 44 0 5 14 1c13-4 22 30 23 34C35 23 42-7 54 0c11 5 2 32-3 39 25-5 49 15 46 39-2 22-19 32-46 32C8 110-7 77 25 52Z"/>
+    <path stroke="none" fill="#ffaeae" d="M27 40C19 36 9 9 16 11c5 1 12 21 11 29Zm15-4C39 28 47 5 51 9c5 4-4 25-9 27Z"/>
+    <path d="M33 70v3m39-6v3" stroke-width="6"/>
+    <path d="M45 73q8 4 15-1c0 17-12 19-15 1Z" fill="#ff8687" stroke-width="2.6"/>
+    <path d="M22 81h6m51-3h6" stroke="#ffaf9f" stroke-width="7"/>
+    <path fill="#fffef3" d="M38 105C28 75 7 88 16 103q3 6 10 7m38-4c4-23 28-31 23-11q-2 9-10 13"/>
+    <path fill="#ff7775" d="M24 39q-15-14-16-3l3 12q5 7 14-3 19 4 14-5l-4-10q-5-4-11 9Z"/>
+    <circle cx="24" cy="42" r="5" fill="#ffdc62"/>
+  </g>
+  <!-- 开心的小猫 -->
+  <g transform="translate(369 324) rotate(8 50 51)" stroke="#633742" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+    <path fill="#ffbd60" d="M6 48 8 9q2-9 10-4l23 13q11-2 22 1L87 4q9-5 10 6l1 36c16 28-8 53-46 53S-9 77 6 48Z"/>
+    <path fill="#ff8e7a" stroke="none" d="M15 33V13l17 12Zm58-9 17-11-1 20Z"/>
+    <path stroke="#dc753d" stroke-width="6" d="M42 25v6m10-7v11m10-9v6"/>
+    <path fill="#fff9de" stroke="none" d="M12 75C18 61 29 72 40 56c5-8 16-8 21 0 11 15 21 3 31 19C81 100 26 104 12 75Z"/>
+    <path d="M20 53q6-12 13-1m31 0q7-11 14 0M40 60q4 7 9 0 5 7 10 0" fill="none"/>
+    <path d="m47 55 2 2 2-2Z" fill="#633742"/>
+    <path d="M16 63h7m52 0h7" stroke="#ff8e78" stroke-width="7"/>
+    <path fill="#ffcc79" d="M27 93C2 85 8 65 19 71q8 4 17 16m31 1c18-34 31-8 10 5"/>
+  </g>
+</svg>

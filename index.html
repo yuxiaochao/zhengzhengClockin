@@ -6,13 +6,179 @@
   <meta name="theme-color" content="#fff9ef" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>政政满勤打卡屋 · 周六选礼物</title>
+  <title>政政满勤打卡屋 · 周六幸运转盘</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@chinese-fonts/hcqyt@2.0.0/dist/ChillRoundFRegular/result.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@chinese-fonts/hcqyt@2.0.0/dist/ChillRoundFBold/result.css" />
-  <link rel="stylesheet" href="styles.css?v=20261217-1" />
+  <link rel="stylesheet" href="styles.css?v=20261226-1" />
 </head>
 <body>
+  <!-- 内嵌图标可直接从本地文件加载 -->
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="ui-star" viewBox="0 0 32 32">
+      <g stroke="#613c39" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path fill="#ffcf42" d="M13.5 4.1q2.5-4.5 5 0l3.1 6 6.5 1.1q4.2.8 1.2 4.2l-4.7 4.9 1 6.4q.6 4.4-3.4 2.4L16 26l-6.2 3.1q-4 2-3.4-2.4l1-6.4-4.7-4.9q-3-3.4 1.2-4.2l6.5-1.1Z"/>
+        <path fill="#ff992d" stroke="none" d="m28.9 12.6-8 6.3 1.1 6.6-6-2.8-8.5 5.5q.2.8 2-.1l6.5-3.2 6.7 3.4q2.5 1.2 2-1.4l-1.1-6.9 5.1-5.4q1-1.1.2-2Z"/>
+        <path fill="none" stroke="#fffbe0" stroke-width="2.3" d="m15.8 6.5-3.1 6-3.9.7"/>
+      </g>
+    </symbol>
+
+    <symbol id="ui-mascot" viewBox="0 0 32 32">
+      <g transform="rotate(-7 16 16)" stroke="#613c39" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+        <path fill="#ffd449" d="M12.6 4.9q3.4-6.1 6.8 0l2.4 4.5 5.4 1q5.6 1.1 1.5 5.8l-3.6 4 .7 5.1q.7 6.1-4.7 3.5L16 26.4l-5.1 2.4q-5.4 2.6-4.7-3.5l.7-5.1-3.6-4q-4.1-4.7 1.5-5.8l5.4-1Z"/>
+        <path fill="#ffa433" stroke="none" d="M29.4 12.5q.7 1.1-1.6 3.5l-3.7 4 .8 5.5q.5 4.1-3.3 2.5L16 25.3 10.5 28q-3 1.4-3.3-.7l8.8-4.5 5.8 2.3-.6-6.1Z"/>
+        <path fill="none" stroke="#fffbe0" stroke-width="2.1" d="m14.7 7.1-2.3 4.3-4.8.8"/>
+        <path stroke="#ff8966" stroke-width="2.6" d="M8.5 18.8h1.8m11.4 0h1.8"/>
+        <path stroke-width="2.35" d="M11.1 15v1.4m9.8-1.4v1.4"/>
+        <path fill="none" stroke-width="1.65" d="M14 18q2 3 4 0"/>
+      </g>
+    </symbol>
+
+    <symbol id="ui-calendar" viewBox="0 0 32 32">
+      <g stroke="#613c39" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="5.4" width="26" height="24" rx="4.4" fill="#fffbea"/>
+        <path fill="#ff7a68" d="M3 13V9.8a4.4 4.4 0 0 1 4.4-4.4h17.2A4.4 4.4 0 0 1 29 9.8V13Z"/>
+        <path fill="#ffda97" stroke="none" d="M4 24q.6 1.7 3.9 1.7h13.3q4.4 0 4.4-4.4V14H28v11q0 3.4-3.4 3.4H7.4Q4 28.4 4 24"/>
+        <rect x="8.2" y="2.1" width="3.4" height="7" rx="1.7" fill="#7bdfd3"/>
+        <rect x="20.4" y="2.1" width="3.4" height="7" rx="1.7" fill="#7bdfd3"/>
+        <path fill="#ffc62e" stroke-width="1.45" d="m16 14.9 1.8 3.2 3.7.7-2.6 2.7.4 3.7-3.3-1.6-3.3 1.6.4-3.7-2.6-2.7 3.7-.7Z"/>
+      </g>
+    </symbol>
+
+    <symbol id="ui-wand" viewBox="0 0 32 32">
+      <g stroke="#613c39" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path fill="#7bdfd3" d="m15 12 5 5L7.6 29.2q-1.6 1.7-3.3 0l-1.5-1.5q-1.7-1.7 0-3.3Z"/>
+        <path fill="#ff7d79" d="M13.2 14 18 18.8l-4 4L9.2 18Z"/>
+        <path fill="#ffce43" d="M16 3.7q0-2.6 2.2-1.2l4.2 2.9 4.7-1.3q2.1-.7 1.5 1.6l-1.5 4.7 2.7 4.1q1.3 2.1-1.1 2.1l-5.1.1-3.3 4q-1.6 1.7-2.3-.5l-1.6-4.8-4.8-1.7q-2.2-.8-.3-2.3L15.8 8Z"/>
+        <path fill="none" stroke="#fff9ce" d="m18.6 6.5-.2 3-2.4 1.9"/>
+        <path stroke="#ff7058" d="M6 4v5.1M3.5 6.5h5M25 22.6v5m-2.5-2.5h5"/>
+      </g>
+    </symbol>
+
+    <symbol id="ui-history" viewBox="0 0 32 32">
+      <g stroke="#613c39" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="16.9" cy="16" r="12.8" fill="#86daf6"/>
+        <circle cx="16.9" cy="16" r="9.6" fill="#fffbe4" stroke="none"/>
+        <path fill="#ffba44" d="M1.5 9.6q-.2-1.7 1.4-1.1l7.1 2.3q1.7.6.4 1.8l-5.8 5.3q-1.4 1.3-1.7-.6Z"/>
+        <path fill="none" stroke-width="2.45" d="M17 9.4V16l4.3 3"/>
+        <circle cx="17" cy="16" r="1.7" fill="#ff7861" stroke-width="1.35"/>
+      </g>
+    </symbol>
+
+    <symbol id="ui-trophy" viewBox="0 0 32 32">
+      <g stroke="#613c39" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path fill="#ffb531" fill-rule="evenodd" d="M9 6H3q-1.6 0-1.4 2C2 15 5.2 18 11 18ZM8 9H5q.4 4.7 4 5.4ZM23 6h6q1.6 0 1.4 2C30 15 26.8 18 21 18Zm1 3h3q-.4 4.7-4 5.4Z"/>
+        <path fill="#ffb330" d="M13.8 18v4q0 2-2 3l-2 1.4h12.4l-2-1.4q-2-1-2-3v-4Z"/>
+        <path fill="#ffcf44" d="M6.9 5.1Q6.8 3 9 3h14q2.2 0 2.1 2.1l-.5 6.2q-.7 9.3-8.6 9.3t-8.6-9.3Z"/>
+        <path fill="#ff9b30" stroke="none" d="M22.4 4h1q.9 0 .7 1.3l-.5 6.4q-.7 8-7.6 8-5 0-6.7-4.6 3.3 3.7 8 1.8 5.3-2.2 5.1-12.9Z"/>
+        <path fill="none" stroke="#fffce2" d="m9.9 9.6-.3-3.7h4.2"/>
+        <path fill="#fff3ac" stroke-width="1.3" d="m16 6.8 1.5 2.7 3 .5-2.2 2.2.4 3-2.7-1.3-2.7 1.3.4-3-2.2-2.2 3-.5Z"/>
+        <rect x="7.2" y="25" width="17.6" height="4.6" rx="1.7" fill="#fd7965"/>
+      </g>
+    </symbol>
+
+    <symbol id="ui-medal" viewBox="0 0 32 32">
+      <g stroke="#613c39" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path fill="#77c5ff" d="m10 14 9.4-11.3h8.3l-9 13.6Z"/>
+        <path fill="#ff7b66" d="M12.7 2.7H4.4l9 13.6 8.1-2.7Z"/>
+        <path stroke="#ffede6" stroke-width="2.3" d="m9.2 5.1 3.2 4.6"/>
+        <circle cx="16" cy="19.6" r="10.4" fill="#ffa437"/>
+        <circle cx="15.4" cy="18.7" r="8.6" fill="#ffdc4e" stroke="none"/>
+        <path stroke="#ffffd8" stroke-width="2.4" fill="none" d="M9.1 16.9q1.4-3.5 5-4.3"/>
+        <path stroke-width="1.5" fill="#fff5ba" d="m16 13.8 2.1 3.6 4.2.8-2.9 3 .5 4.2-3.9-1.8-3.9 1.8.5-4.2-2.9-3 4.2-.8Z"/>
+      </g>
+    </symbol>
+
+    <symbol id="ui-gift" viewBox="0 0 32 32">
+      <g stroke="#613c39" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path fill="#ff7a68" d="M16 10C7 11 3.6 5.7 7.5 3.2S15.3 5 16 10c.7-5 4.6-9.3 8.5-6.8S25 11 16 10Z"/>
+        <path stroke="#fff6df" stroke-width="1.55" d="m10 5.2 1.6.8m10.5-.8-1.7.8"/>
+        <rect x="4.6" y="13" width="22.8" height="16" rx="2.4" fill="#ffce42"/>
+        <path stroke="none" fill="#ff9d32" d="M5.6 14h20.8v12.5q0 1.5-1.6 1.5h-1.5V18H5.6Z"/>
+        <rect x="2.6" y="9.4" width="26.8" height="6.4" rx="1.9" fill="#ffe168"/>
+        <path fill="#ff7165" d="M13.2 9.4h5.6V29h-5.6Z"/>
+        <path stroke="#fff9d2" d="M5.9 12.3h3.9m-1.7 7.3V23"/>
+      </g>
+    </symbol>
+
+    <symbol id="ui-cloud" viewBox="0 0 32 32">
+      <g stroke="#613c39" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path fill="#89dfff" d="M8.4 26a6.9 6.9 0 0 1-1.1-13.7 9 9 0 0 1 17.8.6A6.6 6.6 0 0 1 24 26Z"/>
+        <path fill="#52b1f6" stroke="none" d="M4.2 23.2Q6.3 25 8.5 25h15.4q5 0 5.7-5.3.2-2.2-1.8-4.2-.3 6.5-7.8 6.5H9q-4 0-5.6-1.5.2 1.4.8 2.7Z"/>
+        <path fill="none" stroke="#fffbe8" stroke-width="2.4" d="M10.4 12.9q.6-3.5 4.5-4.2"/>
+        <path fill="none" stroke-width="2.4" d="m11.6 17 4.6-4.4 4.5 4.4m-4.5-3.5v8"/>
+      </g>
+    </symbol>
+
+    <symbol id="ui-rest" viewBox="0 0 32 32">
+      <g stroke="#613c39" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+        <path stroke="#eb9635" stroke-width="2.5" d="M12.6 2v1.7m7.8 1.4-1.2 1.2M23.6 13H22M2 13h1.6m1.3-7.9 1.2 1.2"/>
+        <circle cx="12.6" cy="13" r="7" fill="#ffd64e"/>
+        <path stroke="#ffffe2" fill="none" d="M8.7 12.3q.4-2.1 2.7-2.9"/>
+        <path fill="#fffdf1" d="M8.2 28a5.3 5.3 0 1 1 1.5-10.4 8.2 8.2 0 0 1 16 .2A5.2 5.2 0 0 1 25 28Z"/>
+        <path fill="#b4eaff" stroke="none" d="M5.1 25.7q1.3 1.5 3.5 1.4h16.1q4.4 0 4.7-3.9.1-2.5-2.5-3.9.5 5.6-6.7 5.6H9.1q-3.5 0-4.8-1.4.1 1.6.8 2.2Z"/>
+        <path fill="none" stroke-width="1.6" d="M12 20.4q1.7 2 3.4 0m4.3 0q1.7 2 3.4 0"/>
+      </g>
+    </symbol>
+
+    <symbol id="ui-target" viewBox="0 0 32 32">
+      <g stroke="#613c39" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="14.5" cy="17.5" r="12.4" fill="#ff7969"/>
+        <circle cx="14.5" cy="17.5" r="8.4" fill="#fffce5" stroke-width="1.45"/>
+        <circle cx="14.5" cy="17.5" r="4.6" fill="#ff7969" stroke-width="1.4"/>
+        <path fill="#6bddce" d="M21.4 10.6V6.5L26.2 2l.3 3.5 3.5.3-4.5 4.8Z"/>
+        <path d="M14.5 17.5 26 6"/>
+      </g>
+    </symbol>
+
+    <symbol id="ui-wheel" viewBox="0 0 32 32">
+      <g stroke="#613c39" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="16" cy="17" r="13" fill="#ffcf45"/>
+        <circle cx="16" cy="17" r="10" fill="#fff5ca" stroke-width="1.4"/>
+        <path stroke-width="1.3" fill="#ff8371" d="m16 17 8.7-5a10 10 0 0 1 0 10Z"/>
+        <path stroke-width="1.3" fill="#71dcca" d="M16 17v10a10 10 0 0 1-8.7-5Z"/>
+        <path stroke-width="1.3" fill="#8acfff" d="M16 17 7.3 12A10 10 0 0 1 16 7Z"/>
+        <circle cx="16" cy="17" r="3.2" fill="#ffba38" stroke-width="1.55"/>
+        <path fill="#ff7562" d="M12.3 4.2q-.8-2 1.3-2h4.8q2.1 0 1.3 2l-2.8 6.3q-.9 1.8-1.8 0Z"/>
+      </g>
+    </symbol>
+
+    <symbol id="ui-settings" viewBox="0 0 32 32">
+      <g stroke="#613c39" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path fill="#89dcd5" fill-rule="evenodd" d="M13.5 2h5l1.1 3.7 2.2.9 3.4-1.8 3 3-1.8 3.4.9 2.2 3.2 1v4.1l-3.7 1.1-.9 2.2 1.8 3.4-3 3-3.4-1.8-2.2.9-1 3.2h-4.2l-1-3.2-2.2-.9-3.4 1.8-3-3 1.8-3.4-.9-2.2-3.7-1.1v-4.1l3.2-1 .9-2.2-1.8-3.4 3-3 3.4 1.8 2.2-.9Zm7.3 14.2a4.8 4.8 0 1 0-9.6 0 4.8 4.8 0 1 0 9.6 0Z"/>
+        <path stroke="#f0fff7" fill="none" stroke-width="2.3" d="M8.4 14q1.1-4.2 5.5-5.4"/>
+        <path stroke="#42b6be" fill="none" stroke-width="2.4" d="M23.9 17.5q-.8 5.1-6.2 6.6"/>
+      </g>
+    </symbol>
+
+    <symbol id="ui-lock" viewBox="0 0 32 32">
+      <g stroke="#613c39" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round">
+        <path fill="#bde4f7" d="M7.6 15v-5a8.4 8.4 0 0 1 16.8 0v5h-4.2v-5a4.2 4.2 0 1 0-8.4 0v5Z"/>
+        <rect fill="#ffcf49" x="4.3" y="12.3" width="23.4" height="17.2" rx="4.3"/>
+        <path stroke="none" fill="#ff9f31" d="M5.8 26.2H21q3 0 3-3v-9.5q2.7.7 2.7 3v8.4q0 3.4-3.4 3.4H8.6q-2 0-2.8-2.3Z"/>
+        <path fill="none" stroke="#fffbd8" stroke-width="2.4" d="M8 19v-1a2 2 0 0 1 2-2h1.8"/>
+        <path fill="#613c39" stroke="none" d="M14.7 21.8a2.7 2.7 0 1 1 2.6 0l.6 3.1h-3.8Z"/>
+      </g>
+    </symbol>
+
+    <symbol id="ui-check" viewBox="0 0 32 32">
+      <g stroke="#613c39" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round">
+        <path fill="#76e6ae" d="M3 17.9q-1.2-1.4.1-2.8l2.8-2.8q1.4-1.3 2.7 0l4.1 4.2L23.9 5.4q1.4-1.3 2.7 0l2.6 2.7q1.4 1.3.1 2.7L14.1 26.6q-1.4 1.4-2.8 0Z"/>
+        <path stroke="none" fill="#32c794" d="m4 17.5 8.7 6.6 16.1-15 .1.5-.4.7-15 15.6q-.8.8-1.5 0Z"/>
+        <path fill="none" stroke="#eefff5" stroke-width="2.2" d="m7.1 15.3 3.8 3.9m6.1-2.6 7.9-7.8"/>
+      </g>
+    </symbol>
+
+    <symbol id="ui-sparkle" viewBox="0 0 32 32">
+      <g stroke="#613c39" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path fill="#ffd24c" d="M12 4q.9-2.8 1.8 0l2.7 8.4 7.6 3.2q2.3 1 0 1.8l-7.6 2.9-2.7 8.3q-.9 2.7-1.8 0l-2.7-8.3-7-2.9q-2.2-.9 0-1.8l7-3.2Z"/>
+        <path stroke="none" fill="#ff9d32" d="m12.9 16.5 10.7.1-7.9 3-2.8 8.6Z"/>
+        <path stroke="#ff7058" stroke-width="2.5" d="M25.2 2v7.8m-3.8-3.9H29"/>
+        <circle fill="#70dac9" cx="25.7" cy="25.2" r="2.4" stroke-width="1.65"/>
+      </g>
+    </symbol>
+  </svg>
+
   <!-- 顶部演示模式提示条（仅演示模式开启时显示） -->
   <div id="demo-banner" class="demo-banner hidden" role="status" aria-live="polite">
     <div class="demo-banner-inner">
@@ -39,10 +205,10 @@
     <!-- 顶部栏 -->
     <header class="app-header">
       <div class="brand">
-        <div class="brand-mark" aria-hidden="true">🌟</div>
+        <div class="brand-mark" aria-hidden="true"><svg class="ui-icon" aria-hidden="true"><use href="#ui-mascot"/></svg></div>
         <div>
           <h1 class="brand-title">政政满勤打卡屋</h1>
-          <p class="brand-subtitle">周一到周六每天集一颗 ⭐ · 周日好好休息 · 周六满勤选礼物 🎁</p>
+          <p class="brand-subtitle">周一到周六集星星，满勤抽礼物，周日好好休息</p>
         </div>
       </div>
     </header>
@@ -50,7 +216,7 @@
     <!-- 云端多端同步状态条 -->
     <section id="cloud-sync-bar" class="cloud-sync-bar hidden" aria-label="云端同步状态">
       <div class="cloud-sync-info">
-        <span id="cloud-sync-badge" class="cloud-badge">☁️ 云端同步</span>
+        <span id="cloud-sync-badge" class="cloud-badge"><svg class="ui-icon" aria-hidden="true"><use href="#ui-cloud"/></svg> 云端同步</span>
         <span id="cloud-sync-text" class="cloud-sync-text">正在连接家里云端记录，手机、平板、电脑打开即同步...</span>
       </div>
       <div class="cloud-sync-actions">
@@ -72,18 +238,18 @@
               <span id="week-count-num" class="progress-num">0</span>
               <span class="progress-denom">/ 6 天</span>
             </div>
-            <span class="progress-caption">⭐ 本周集星进度</span>
+            <span class="progress-caption">本周集星进度</span>
           </div>
         </div>
 
         <div class="hero-action-row">
           <button id="checkin-btn" type="button" class="btn btn-primary btn-checkin">
-            <span id="checkin-btn-icon" aria-hidden="true">✓</span>
+            <span id="checkin-btn-icon" aria-hidden="true"><svg class="ui-icon" aria-hidden="true"><use href="#ui-star"/></svg></span>
             <span id="checkin-btn-text">今日打卡</span>
           </button>
-          <button id="open-makeup-btn" type="button" class="btn btn-secondary hidden">🪄 补打卡</button>
+          <button id="open-makeup-btn" type="button" class="btn btn-secondary hidden"><svg class="ui-icon" aria-hidden="true"><use href="#ui-wand"/></svg> 补打卡</button>
           <button id="undo-checkin-btn" type="button" class="btn-link hidden">撤销今日打卡</button>
-          <button id="jump-gift-btn" type="button" class="btn btn-gold hidden">去转盘抽周六礼物 🎡</button>
+          <button id="jump-gift-btn" type="button" class="btn btn-gold hidden"><svg class="ui-icon" aria-hidden="true"><use href="#ui-wheel"/></svg> 去抽本周礼物</button>
         </div>
 
         <div id="hero-settlement-banner" class="settlement-callout hidden" role="status"></div>
@@ -93,10 +259,10 @@
       <section class="card week-card" aria-labelledby="week-card-title">
         <div class="section-head">
           <div>
-            <h3 id="week-card-title" class="section-title">🗓️ 本周集星日历</h3>
+            <h3 id="week-card-title" class="section-title"><svg class="ui-icon" aria-hidden="true"><use href="#ui-calendar"/></svg> 本周集星日历</h3>
             <p id="week-range-subtitle" class="section-sub">周一至周六共 6 颗小星星，周日快乐休息</p>
           </div>
-          <button id="week-makeup-btn" type="button" class="btn btn-sm btn-secondary">🪄 补打卡</button>
+          <button id="week-makeup-btn" type="button" class="btn btn-sm btn-secondary"><svg class="ui-icon" aria-hidden="true"><use href="#ui-wand"/></svg> 补打卡</button>
         </div>
 
         <span id="week-summary-pill" class="week-summary-pill hidden"></span>
@@ -108,7 +274,7 @@
 
         <div class="week-history-bar">
           <div class="week-toolbar">
-            <span class="week-history-heading">📜 往期周回顾</span>
+            <span class="week-history-heading"><svg class="ui-icon" aria-hidden="true"><use href="#ui-history"/></svg> 往期周回顾</span>
             <div class="week-nav-group" role="group" aria-label="切换查看往期周次">
               <button id="week-prev-btn" type="button" class="btn btn-sm btn-ghost">◀ 更早</button>
               <span id="week-nav-label" class="week-nav-label">本周 · --/-- - --/--</span>
@@ -126,38 +292,35 @@
       <!-- 周六幸运大转盘 -->
       <section id="gift-section" class="card gift-card" aria-labelledby="gift-section-title">
         <div class="section-head">
-          <div>
-            <h3 id="gift-section-title" class="section-title">🎡 周六幸运大转盘</h3>
-            <p id="gift-section-sub" class="section-sub">收集满本周 6 颗小星星，周六就能转动转盘抽 1 份礼物！</p>
-          </div>
-          <button id="add-gift-inline-btn" type="button" class="btn btn-sm btn-secondary">⚙️ 管理礼物</button>
+          <h3 id="gift-section-title" class="section-title"><svg class="ui-icon" aria-hidden="true"><use href="#ui-wheel"/></svg> 周六幸运转盘</h3>
+          <button id="add-gift-inline-btn" type="button" class="btn btn-sm btn-secondary"><svg class="ui-icon" aria-hidden="true"><use href="#ui-settings"/></svg> 管理礼物</button>
         </div>
 
-        <div id="wheel-stage" class="wheel-stage">
-          <div class="wheel-pointer" aria-hidden="true"></div>
-          <div class="wheel-bezel">
-            <div id="wheel-rotator" class="wheel-rotator">
-              <canvas id="gift-wheel-canvas" class="wheel-canvas" width="640" height="640" aria-label="周六礼物抽奖转盘"></canvas>
+        <div class="wheel-layout">
+          <div id="wheel-stage" class="wheel-stage">
+            <div class="wheel-scenery">
+              <div class="wheel-bezel">
+                <div id="wheel-rotator" class="wheel-rotator" aria-hidden="true"></div>
+                <div class="wheel-rim" aria-hidden="true"></div>
+                <img class="wheel-pointer" src="assets/pointer.svg" alt="" />
+                <button id="wheel-center-btn" type="button" class="wheel-center-btn" aria-describedby="wheel-status-text" disabled>
+                  <span id="wheel-center-text">抽奖</span>
+                </button>
+              </div>
             </div>
-            <button id="wheel-center-btn" type="button" class="wheel-center-btn" aria-label="转动幸运转盘">
-              <span class="wheel-center-emoji" aria-hidden="true">🎡</span>
-              <span id="wheel-center-text" class="wheel-center-text">抽奖</span>
-            </button>
+            <div class="wheel-controls">
+              <button id="spin-wheel-btn" type="button" class="btn wheel-spin-cta" disabled>开始抽奖</button>
+              <p id="wheel-status-text" tabindex="-1" class="wheel-status-text" role="status"></p>
+            </div>
           </div>
 
-          <div class="wheel-controls">
-            <button id="spin-wheel-btn" type="button" class="btn btn-gold wheel-spin-cta">🎡 开始幸运抽奖</button>
-            <p id="wheel-status-text" class="wheel-status-text" role="status">收集满本周 6 颗小星星，周六即可转动转盘</p>
+          <div class="wheel-pool">
+            <div class="wheel-pool-head">
+              <h4 class="wheel-pool-title"><svg class="ui-icon" aria-hidden="true"><use href="#ui-gift"/></svg> 本周奖品</h4>
+              <span id="wheel-pool-count" class="wheel-pool-count"></span>
+            </div>
+            <div id="gift-grid" class="gift-grid"></div>
           </div>
-        </div>
-
-        <div class="wheel-pool-head">
-          <span class="wheel-pool-title">🎁 本轮转盘奖品池</span>
-          <span id="wheel-pool-count" class="wheel-pool-count">共 6 份礼物</span>
-        </div>
-
-        <div id="gift-grid" class="gift-grid">
-          <!-- JS 渲染礼物奖品卡片 -->
         </div>
       </section>
 
@@ -165,7 +328,7 @@
       <section class="card history-card" aria-labelledby="history-section-title">
         <div class="section-head">
           <div>
-            <h3 id="history-section-title" class="section-title">🏆 成长小成就与礼物记录</h3>
+            <h3 id="history-section-title" class="section-title"><svg class="ui-icon" aria-hidden="true"><use href="#ui-trophy"/></svg> 成长小成就与礼物记录</h3>
             <p class="section-sub">记住每一次认真坚持和周六收获的快乐礼物</p>
           </div>
           <div class="history-actions">
@@ -176,15 +339,15 @@
 
         <div class="stats-row">
           <div class="stat-box">
-            <span class="stat-label">⭐ 累计打卡天数</span>
+            <span class="stat-label"><svg class="ui-icon" aria-hidden="true"><use href="#ui-star"/></svg> 累计打卡天数</span>
             <strong id="stat-total-days" class="stat-value">0</strong>
           </div>
           <div class="stat-box">
-            <span class="stat-label">🏅 满勤周数</span>
+            <span class="stat-label"><svg class="ui-icon" aria-hidden="true"><use href="#ui-medal"/></svg> 满勤周数</span>
             <strong id="stat-full-weeks" class="stat-value">0</strong>
           </div>
           <div class="stat-box">
-            <span class="stat-label">🎁 已领礼物数</span>
+            <span class="stat-label"><svg class="ui-icon" aria-hidden="true"><use href="#ui-gift"/></svg> 已领礼物数</span>
             <strong id="stat-gifts-claimed" class="stat-value">0</strong>
           </div>
         </div>
@@ -206,15 +369,13 @@
 
       <form id="gift-form" class="gift-form">
         <input type="hidden" id="gift-edit-id" value="" />
-        <div class="form-row">
-          <div class="form-field form-field-icon">
-            <label for="gift-icon-input">图标</label>
-            <input id="gift-icon-input" type="text" maxlength="4" value="🎁" placeholder="🎁" required />
-          </div>
-          <div class="form-field form-field-name">
-            <label for="gift-name-input">礼物名称</label>
-            <input id="gift-name-input" type="text" maxlength="24" placeholder="例如：喝一杯喜欢的奶茶" required />
-          </div>
+        <fieldset class="prize-options">
+          <legend>选择礼物插画</legend>
+          <div id="gift-icon-options"></div>
+        </fieldset>
+        <div class="form-field">
+          <label for="gift-name-input">礼物名称</label>
+          <input id="gift-name-input" type="text" maxlength="24" placeholder="例如：喝一杯喜欢的奶茶" required />
         </div>
         <div class="form-field">
           <label for="gift-desc-input">备注说明（选填）</label>
@@ -238,11 +399,14 @@
   <!-- 周六抽奖中奖庆祝弹窗 -->
   <div id="celebrate-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="celebrate-title">
     <div class="modal-panel celebrate-panel">
-      <div class="celebrate-emoji" id="celebrate-emoji" aria-hidden="true">🎉</div>
-      <h3 id="celebrate-title" class="celebrate-title">恭喜抽中幸运礼物！</h3>
+      <div class="celebrate-art" aria-hidden="true">
+        <img id="celebrate-image" alt="" />
+      </div>
+      <p class="celebrate-kicker">本周满勤 · 幸运礼物</p>
+      <h3 id="celebrate-title" class="celebrate-title"></h3>
       <p id="celebrate-desc" class="celebrate-desc"></p>
       <div class="celebrate-actions">
-        <button id="celebrate-confirm-btn" type="button" class="btn btn-gold">太开心啦，收下礼物 ✨</button>
+        <button id="celebrate-confirm-btn" type="button" class="btn">收下礼物</button>
       </div>
     </div>
   </div>
@@ -251,7 +415,7 @@
   <div id="makeup-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="makeup-modal-title">
     <div class="modal-panel">
       <div class="modal-head">
-        <h3 id="makeup-modal-title" class="modal-title">🪄 补打卡 · 补领小星星</h3>
+        <h3 id="makeup-modal-title" class="modal-title"><svg class="ui-icon" aria-hidden="true"><use href="#ui-wand"/></svg> 补打卡 · 补领小星星</h3>
         <button id="close-makeup-modal-btn" type="button" class="icon-btn" aria-label="关闭弹窗">✕</button>
       </div>
 
@@ -267,7 +431,7 @@
           <label for="makeup-date-input">或选择任意过往日期补打卡（周一至周六）</label>
           <div class="makeup-date-row">
             <input id="makeup-date-input" type="date" required />
-            <button id="makeup-date-submit" type="submit" class="btn btn-primary">补打这一天 ⭐</button>
+            <button id="makeup-date-submit" type="submit" class="btn btn-primary">补打这一天</button>
           </div>
         </div>
         <p id="makeup-feedback" class="makeup-feedback hidden" role="status"></p>
@@ -280,6 +444,6 @@
 
   <script src="config.js" defer></script>
   <script src="amplify-client.js" defer></script>
-  <script src="app.js?v=20261217-1" defer></script>
+  <script src="app.js?v=20261226-1" defer></script>
 </body>
 </html>

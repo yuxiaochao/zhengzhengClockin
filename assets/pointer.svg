@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 78">
+  <defs>
+    <linearGradient id="pin" x2="0" y2="1">
+      <stop stop-color="#ff9673"/>
+      <stop offset=".5" stop-color="#ff5f53"/>
+      <stop offset="1" stop-color="#eb3146"/>
+    </linearGradient>
+  </defs>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <path d="M5 30a25 25 0 0 1 50 0C55 41 39 65 33 73q-3 4-6 0C20 64 5 41 5 30Z" fill="#bc3547" stroke="#60363d" stroke-width="4"/>
+    <path d="M6.5 27a23.5 23.5 0 0 1 47 0c0 10-15 33-23.5 43C22 60 6.5 37 6.5 27Z" fill="url(#pin)"/>
+    <path d="M11 23c1.2-7 6-12 14-14" stroke="#ffe8c7" stroke-width="4" fill="none"/>
+    <path d="m30 12 5.8 10.4 11.6 2.2-8.1 8.6 1.5 11.4L30 39.3l-10.8 5.3 1.5-11.4-8.1-8.6 11.6-2.2Z" stroke="#923e29" fill="#ffe16a" stroke-width="2.6"/>
+    <path d="m30 16-4.2 8-8.8 1.7" fill="none" stroke="#fff8ce" stroke-width="2.6"/>
+    <path d="m30 30 13-4-5.1 6.4 1 9.6-9-4.6-8.8 4.4Z" fill="#ffb429"/>
+  </g>
+</svg>

@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <linearGradient id="edge" x2=".2" y2="1">
+      <stop stop-color="#fff7b3"/><stop offset=".35" stop-color="#ffd65d"/>
+      <stop offset=".72" stop-color="#ffae32"/><stop offset="1" stop-color="#ff8a24"/>
+    </linearGradient>
+    <linearGradient id="rim" x2=".1" y2="1">
+      <stop stop-color="#ffaf54"/><stop offset=".45" stop-color="#ff8544"/><stop offset="1" stop-color="#fb5843"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#fffbc7"/><stop offset=".6" stop-color="#ffed86"/><stop offset="1" stop-color="#ffc440" stop-opacity="0"/>
+    </radialGradient>
+    <g id="light">
+      <circle cx="200" cy="18" r="15" fill="url(#glow)"/>
+      <circle cx="200" cy="20" r="8.6" fill="#d46426"/>
+      <circle cx="200" cy="18" r="8.2" stroke="#ffcf55" stroke-width="2.2" fill="#fffcd9"/>
+      <circle cx="198.5" cy="16" r="5" fill="#fff"/>
+      <circle cx="200" cy="18" r="2.9" fill="#ffda56" transform="rotate(7.5 200 200)"/>
+    </g>
+    <g id="lights">
+      <use href="#light"/><use href="#light" transform="rotate(15 200 200)"/>
+      <use href="#light" transform="rotate(30 200 200)"/><use href="#light" transform="rotate(45 200 200)"/>
+      <use href="#light" transform="rotate(60 200 200)"/><use href="#light" transform="rotate(75 200 200)"/>
+    </g>
+  </defs>
+  <g fill="none">
+    <circle cx="200" cy="200" r="183" stroke="#653540" stroke-width="34"/>
+    <circle cx="200" cy="200" r="183" stroke="url(#edge)" stroke-width="26"/>
+    <circle cx="200" cy="200" r="182" stroke="url(#rim)" stroke-width="19"/>
+    <circle cx="200" cy="200" r="170" stroke="#fff6b2" stroke-width="4"/>
+  </g>
+  <use href="#lights"/><use href="#lights" transform="rotate(90 200 200)"/>
+  <use href="#lights" transform="rotate(180 200 200)"/><use href="#lights" transform="rotate(270 200 200)"/>
+</svg>

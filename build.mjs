@@ -29,6 +29,15 @@ for (const file of ['index.html', 'styles.css', 'app.js']) {
   fs.copyFileSync(path.join(rootDir, file), path.join(distDir, file));
 }
 
+for (const dir of ['assets', 'assets/prizes']) {
+  fs.mkdirSync(path.join(distDir, dir), { recursive: true });
+  for (const file of fs.readdirSync(path.join(rootDir, dir))) {
+    if (file.endsWith('.svg')) {
+      fs.copyFileSync(path.join(rootDir, dir, file), path.join(distDir, dir, file));
+    }
+  }
+}
+
 const backendUrl = (process.env.AMPLIFY_BACKEND_URL || '').trim();
 const publishableKey = (process.env.AMPLIFY_BACKEND_PUBLISHABLE_KEY || '').trim();
 
