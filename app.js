@@ -114,7 +114,10 @@
     ['gift', '礼物盒', '🎁'],
     ['icecream', '冰淇淋', '🍦🍨🍧🍰🎂🍩🧁'],
     ['movie', '看电影', '🎬🍿🎥📺🎞'],
-    ['meal', '美食', '🍟🍔🍕🍗🍜🍱🥘'],
+    ['meal', '汉堡美食', '🍔🍕🍜🍱🥘'],
+    ['fries', '薯条', '🍟'],
+    ['drumstick', '鸡腿', '🍗'],
+    ['nuggets', '鸡块', '🧆'],
     ['play', '游戏', '🎮🕹🎲🧩'],
     ['book', '绘本', '📚📖📕📘📗📙'],
     ['toy', '玩具', '🧸🤖🪀'],
@@ -123,22 +126,29 @@
     ['art', '画画', '🎨🖌🖍']
   ];
 
-  function prizeKey(icon) {
+  function prizeKey(icon, name) {
     var value = String(icon || '').replace(/\uFE0F/g, '');
     var art = PRIZE_ART.find(function (entry) {
       return entry[0] === value || (value && entry[2].includes(value));
     });
-    return art ? art[0] : 'gift';
+    var key = art ? art[0] : 'gift';
+    if ((key === 'gift' || key === 'meal') && name) {
+      var label = String(name);
+      if (/鸡块|麦乐鸡/.test(label)) return 'nuggets';
+      if (/薯条/.test(label)) return 'fries';
+      if (/鸡腿|鸡翅/.test(label)) return 'drumstick';
+    }
+    return key;
   }
 
-  function prizeSrc(icon) {
-    return 'assets/prizes/' + prizeKey(icon) + '.svg';
+  function prizeSrc(icon, name) {
+    return 'assets/prizes/' + prizeKey(icon, name) + '.svg';
   }
 
-  function prizeImage(icon, className) {
+  function prizeImage(icon, className, name) {
     var img = document.createElement('img');
     img.className = className;
-    img.src = prizeSrc(icon);
+    img.src = prizeSrc(icon, name);
     img.alt = '';
     return img;
   }
@@ -662,7 +672,7 @@
       els.heroSettlementBanner.classList.remove('hidden');
       if (s.currentClaim) {
         els.heroSettlementBanner.classList.add('is-success');
-        els.heroSettlementBanner.replaceChildren(prizeImage(s.currentClaim.giftIcon, 'inline-prize'), ' 本周已抽中「' + s.currentClaim.giftName + '」');
+        els.heroSettlementBanner.replaceChildren(prizeImage(s.currentClaim.giftIcon, 'inline-prize', s.currentClaim.giftName), ' 本周已抽中「' + s.currentClaim.giftName + '」');
       } else if (s.isFullAttendance) {
         els.heroSettlementBanner.classList.add('is-info');
         els.heroSettlementBanner.textContent = '太厉害啦！本周达成 6/6 满勤小星星，明天周一又会开启新一轮挑战哦！';
@@ -686,7 +696,7 @@
           els.heroStatusDesc.textContent = '周六礼物拆箱完成！真为你骄傲，明天周日好好休息吧！';
           els.heroSettlementBanner.classList.remove('hidden');
           els.heroSettlementBanner.classList.add('is-success');
-          els.heroSettlementBanner.replaceChildren(prizeImage(s.currentClaim.giftIcon, 'inline-prize'), ' 本周已抽中「' + s.currentClaim.giftName + '」');
+          els.heroSettlementBanner.replaceChildren(prizeImage(s.currentClaim.giftIcon, 'inline-prize', s.currentClaim.giftName), ' 本周已抽中「' + s.currentClaim.giftName + '」');
         } else if (s.isFullAttendance) {
           els.heroStatusDesc.textContent = '哇！周一到周六 6 颗小星星全部集齐啦，快去下方转动幸运大转盘吧！';
           els.jumpGiftBtn.classList.remove('hidden');
@@ -762,7 +772,7 @@
         var countBadge = document.createElement('span');
         countBadge.className = 'week-mini-count';
         if (isSettled) {
-          countBadge.append('6/6 ', prizeImage(weekInfo.claim.giftIcon, 'inline-prize'));
+          countBadge.append('6/6 ', prizeImage(weekInfo.claim.giftIcon, 'inline-prize', weekInfo.claim.giftName));
         } else if (weekInfo.isFullAttendance) {
           countBadge.append('6/6 ', uiIcon('star'));
         } else {
@@ -948,7 +958,7 @@
       mark.style.left = (50 + radius * Math.sin(radians)) + '%';
       mark.style.top = (50 - radius * Math.cos(radians)) + '%';
       mark.style.width = size + '%';
-      mark.append(prizeImage(gift.icon, 'prize-sticker'));
+      mark.append(prizeImage(gift.icon, 'prize-sticker', gift.name));
       if (numbered) mark.dataset.number = i + 1;
       children.append(mark);
       colors.push(color + ' ' + angle + 'deg ' + ((i + 1) * step) + 'deg');
@@ -1010,12 +1020,12 @@
     els.wheelStatusText.textContent = status;
     if (busy) return;
 
-    var numbered = new Set(gifts.map(function (g) { return prizeKey(g.icon); })).size < gifts.length;
+    var numbered = new Set(gifts.map(function (g) { return prizeKey(g.icon, g.name); })).size < gifts.length;
     drawGiftWheel(gifts, winner, numbered);
     els.giftGrid.replaceChildren();
     gifts.forEach(function (gift, i) {
       var item = document.createElement('article');
-      var icon = prizeImage(gift.icon, 'gift-icon');
+      var icon = prizeImage(gift.icon, 'gift-icon', gift.name);
       var info = document.createElement('div');
       var title = document.createElement('h5');
       var desc = document.createElement('p');
@@ -1065,7 +1075,7 @@
       var left = document.createElement('div');
       left.className = 'history-left';
 
-      var icon = prizeImage(claim.giftIcon, 'history-icon');
+      var icon = prizeImage(claim.giftIcon, 'history-icon', claim.giftName);
 
       var textBox = document.createElement('div');
       var nameEl = document.createElement('div');
@@ -1194,7 +1204,7 @@
       var info = document.createElement('div');
       info.className = 'manage-gift-info';
 
-      var iconSpan = prizeImage(gift.icon, 'manage-gift-icon');
+      var iconSpan = prizeImage(gift.icon, 'manage-gift-icon', gift.name);
 
       var textDiv = document.createElement('div');
       textDiv.className = 'manage-gift-text';
@@ -1221,7 +1231,7 @@
       editBtn.textContent = '编辑';
       editBtn.addEventListener('click', function () {
         els.giftEditId.value = gift.id;
-        els.giftForm.elements.prizeIcon.value = prizeKey(gift.icon);
+        els.giftForm.elements.prizeIcon.value = prizeKey(gift.icon, gift.name);
         els.giftNameInput.value = gift.name;
         els.giftDescInput.value = gift.description || '';
         els.giftFormSubmit.textContent = '保存修改';
@@ -1273,7 +1283,7 @@
     if (editId) {
       for (var i = 0; i < data.gifts.length; i++) {
         if (data.gifts[i].id === editId) {
-          if (prizeKey(data.gifts[i].icon) !== icon) data.gifts[i].icon = icon;
+          if (prizeKey(data.gifts[i].icon, data.gifts[i].name) !== icon) data.gifts[i].icon = icon;
           data.gifts[i].name = name;
           data.gifts[i].description = desc;
           targetGift = data.gifts[i];
@@ -1503,7 +1513,7 @@
   }
 
   function openCelebrateModal(gift) {
-    els.celebrateImage.src = prizeSrc(gift.icon);
+    els.celebrateImage.src = prizeSrc(gift.icon, gift.name);
     els.celebrateTitle.textContent = gift.name;
     els.celebrateDesc.textContent = gift.description || '六天的坚持，换来了这份小惊喜！';
     els.celebrateModal.classList.remove('hidden');
